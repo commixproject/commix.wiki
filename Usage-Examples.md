@@ -34,7 +34,7 @@
 
 **Step 1. Set up a netcat reverse shell.**
 
-In a shell on your machine run `nc -lvp 4321` to begin listening to inbound connections. 
+In a shell on your machine run `nc -lvp 1234` to begin listening to inbound connections on port 1234. 
 ```
 root@kali:~/commix# nc -lvp 1234
 listening on [any] 1234 ...
