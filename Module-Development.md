@@ -11,22 +11,16 @@ def main():
   (...code...)
 ```
 
-The desired module has to be placed in the modules directory `/src/core/modules/`.
-Then, after we have created the module we desired, we import the module on `module_handler.py` by entering the following :
+The desired module has to be placed in the modules directory `/src/core/modules/`. 
 
-```
-try:
-  (...code...)
-  from src.core.modules import new_module # <-- Add your module here!!
-  (...code...)
-except ImportError as e:
-  (...code...)
-```
+Then, after we have created the module we desired, we import it inside the `load_modules()` function of the `module_handler.py` script (1).
 
-After the aforementioned steps, the module name `new_module` and the function which will be called first (in our case the `main()` function) should be defined inside the `load_modules()` function of the `module_handler.py` script.
+After the aforementioned steps, the module name `new_module` and the function which will be called first, in our case the `main()` function, should be defined inside the `load_modules()` function of the `module_handler.py` script (2).
 
 ```
 def load_modules(url,http_request_method):
-  new_module.main() # <-- Load your module here!!
-  (...code...)
+    (...code...)
+    from src.core.modules import new_module # <-- (1) Import your module here!!
+    new_module.main() # <-- (2) Load your module here!!
+    (...code...)
 ```
