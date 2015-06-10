@@ -53,8 +53,8 @@ Options:
     These options can be used increase the detection and/or injection
     capabilities.
 
-    --icmp-exfil=IP_..  The ICMP exfiltration technique (e.g.
-                        'ip_src=192.168.178.1,ip_dst=192.168.178.3').
+    --icmp-exfil=IP_..  The 'icmp exfiltration' injection technique.
+                        (e.g. 'ip_src=192.168.178.1,ip_dst=192.168.178.3').
     --shellshock        The 'shellshock' injection technique.
 
   Injection:
