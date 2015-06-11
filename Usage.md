@@ -25,6 +25,8 @@ Options:
     --cookie=COOKIE     HTTP Cookie header.
     --headers=HEADERS   Extra headers (e.g. 'Header1:Value1\nHeader2:Value2').
     --proxy=PROXY       Use a HTTP proxy (e.g. '127.0.0.1:8080').
+    --tor               Use the Tor network.
+    --tor-port=TOR_P..  Set Tor proxy port (Default: 8118).
     --auth-url=AUTH_..  Login panel URL.
     --auth-data=AUTH..  Login parameters and data.
     --auth-type=AUTH..  HTTP authentication type (e.g. 'basic').
