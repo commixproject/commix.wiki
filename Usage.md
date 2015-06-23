@@ -72,8 +72,6 @@ Options:
                         (Default: 10000 chars).
     --delay=DELAY       Set Time-delay for time-based and file-based
                         techniques (Default: 1 sec).
-    --base64            Use Base64 (enc)/(de)code trick to prevent false-
-                        positive results.
     --tmp-path=TMP_P..  Set remote absolute path of temporary files directory
                         (Default: /tmp/).
     --root-dir=SRV_R..  Set remote absolute path of web server's root
