@@ -31,6 +31,10 @@
 
 `root@kali:~/commix# python commix.py --url="http://192.168.178.4/cgi-bin/status/" --shellshock`
 
+#### 9. Exploiting [commix-testbed (cookie)] (https://github.com/stasinopoulos/commix-testbed/tree/master/cookie) using cookie-based injection:
+
+`root@kali:~/commix# python commix.py --url="http://192.168.2.8/commix-testbed/cookie/cookie(blind).php" --cookie="addr=INJECT_HERE"`
+
 ***
 # Other examples
 
