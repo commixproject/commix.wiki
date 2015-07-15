@@ -3,20 +3,24 @@ Usage: python commix.py [options]
 
 Options:
   -h, --help            Show help and exit.
-  --verbose             Enable the verbose mode.
-  --install             Install 'commix' to your system.
-  --version             Show version number and exit.
-  --update              Check for updates (apply if any) and exit.
+
+  General:
+    These options relate to general matters.
+
+    --verbose           Enable the verbose mode.
+    --install           Install 'commix' to your system.
+    --version           Show version number and exit.
+    --update            Check for updates (apply if any) and exit.
+    --output-dir=OUT..  Set custom output directory path.
 
   Target:
     This options has to be provided, to define the target URL.
 
-    --url=URL           Target URL
+    --url=URL           Target URL.
     --url-reload        Reload target URL after command execution.
 
   Request:
-    These options can be used, to specify how to connect to the target
-    URL.
+    These options can be used to specify how to connect to the target URL.
 
     --host=HOST         HTTP Host header.
     --referer=REFERER   HTTP Referer header.
@@ -33,11 +37,11 @@ Options:
     --auth-cred=AUTH..  HTTP Authentication credentials (e.g. 'admin:admin').
 
   Enumeration:
-    These options can be used, to enumerate the target host.
+    These options can be used to enumerate the target host.
 
     --current-user      Retrieve current user name.
     --hostname          Retrieve current hostname.
-    --is-root           Check if the current user have root privs.
+    --is-root           Check if the current user have root privileges.
     --sys-info          Retrieve system information.
     --users             Retrieve system users.
     --passwords         Retrieve system users password hashes.
@@ -55,13 +59,13 @@ Options:
     These options can be used increase the detection and/or injection
     capabilities.
 
-    --icmp-exfil=IP_..  The 'icmp exfiltration' injection technique.
+    --icmp-exfil=IP_..  The 'icmp exfiltration' injection technique
                         (e.g. 'ip_src=192.168.178.1,ip_dst=192.168.178.3').
     --shellshock        The 'shellshock' injection technique.
 
   Injection:
-    These options can be used, to specify which parameters to inject and
-    to provide custom injection payloads.
+    These options can be used to specify which parameters to inject and to
+    provide custom injection payloads.
 
     --data=DATA         POST data to inject (use 'INJECT_HERE' tag to specify
                         the testable parameter).
@@ -78,4 +82,5 @@ Options:
                         directory (Default: /var/www/).
     --alter-shell=AL..  Use an alternative os-shell (e.g. Python).
     --os-cmd=OS_CMD     Execute a single operating system command.
+
 ```
