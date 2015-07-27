@@ -26,7 +26,9 @@ Options:
     --referer=REFERER   HTTP Referer header.
     --user-agent=AGENT  HTTP User-Agent header.
     --random-agent      Use a randomly selected HTTP User-Agent header.
+    --param-del=PDEL    Set character for splitting parameter values.
     --cookie=COOKIE     HTTP Cookie header.
+    --cookie-del=CDEL   Set character for splitting cookie values.
     --headers=HEADERS   Extra headers (e.g. 'Header1:Value1\nHeader2:Value2').
     --proxy=PROXY       Use a HTTP proxy (e.g. '127.0.0.1:8080').
     --tor               Use the Tor network.
