@@ -35,7 +35,7 @@
 
 `root@kali:~/commix# python commix.py --url="http://192.168.2.8/commix-testbed/cookie/cookie(blind).php" --cookie="addr=INJECT_HERE"`
 
-#### 10. Exploiting [commix-testbed (user-agent)] (https://github.com/stasinopoulos/commix-testbed/tree/master/user-agent) using user-agent-based injection:
+#### 10. Exploiting [commix-testbed (user-agent)] (https://github.com/stasinopoulos/commix-testbed/tree/master/user-agent) using ua-based injection:
 
 `root@kali:~/commix# python commix.py --url="http://192.168.2.4/commix-testbed/user-agent/ua(blind).php" --user-agent="INJECT_HERE"`
 ***
