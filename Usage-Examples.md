@@ -38,6 +38,10 @@
 #### 10. Exploiting [commix-testbed (user-agent)] (https://github.com/stasinopoulos/commix-testbed/tree/master/user-agent) using ua-based injection:
 
 `root@kali:~/commix# python commix.py --url="http://192.168.2.4/commix-testbed/user-agent/ua(blind).php" --user-agent="INJECT_HERE"`
+
+#### 11. Exploiting [commix-testbed (referer)] (https://github.com/stasinopoulos/commix-testbed/tree/master/referer) using referer-based injection:
+
+`root@kali:~/commix# python commix.py --url="http://192.168.2.4/commix-testbed/referer/referer(classic).php" --referer="INJECT_HERE"`
 ***
 # Other examples
 
