@@ -84,5 +84,5 @@ Options:
                         directory (Default: /var/www/).
     --alter-shell=AL..  Use an alternative os-shell (e.g. Python).
     --os-cmd=OS_CMD     Execute a single operating system command.
-
+    --base64            Encode the operating system command to Base64 format.
 ```
