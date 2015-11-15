@@ -1,0 +1,2 @@
+1. **Commix: Detecting and Exploiting Command Injection Flaws.** 
+   * [**Presentation**](https://www.blackhat.com/docs/eu-15/materials/eu-15-Stasinopoulos-Commix-Detecting-And-Exploiting-Command-Injection-Flaws.pdf) / [**White Paper**](https://www.blackhat.com/docs/eu-15/materials/eu-15-Stasinopoulos-Commix-Detecting-And-Exploiting-Command-Injection-Flaws-wp.pdf) at **BlackHat Europe 2015** _(Netherlands, Amsterdam 2015)_
