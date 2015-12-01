@@ -12,7 +12,7 @@ The popular `Shellshock` bug which was discovered in a tool known as [Bash](http
 The ICMP exfiltration technique exfiltrate data using the ping utility.
 [[1](http://blog.ring-zer0.com/2014/02/data-exfiltration-on-linux.html)][[2](http://blog.curesec.com/article/blog/23.html)]
 
-#### 1.2 Dynamic code evaluation technique (aka eval-based technique).
+#### 1.2 Dynamic code evaluation (aka eval-based) technique.
 Command injections through dynamic code evaluation take place when the vulnerable application uses the eval() function, which is used to dynamically execute code that is passed (to the eval() function) at runtime. Thus, the dynamic code evaluation can also characterized as "executing code, which executes code", since the eval() function is used to interpret a given string as code. Note that the eval() function is provided by many interpreted languages such as Java, Javascript, Python, Perl, PHP and Ruby.
 
 ### 2. Blind Command Injections.
