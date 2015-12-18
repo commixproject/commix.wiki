@@ -44,6 +44,7 @@ Options:
     --current-user      Retrieve current user name.
     --hostname          Retrieve current hostname.
     --is-root           Check if the current user have root privileges.
+    --is-admin          Check if the current user have admin privileges.
     --sys-info          Retrieve system information.
     --users             Retrieve system users.
     --passwords         Retrieve system users password hashes.
