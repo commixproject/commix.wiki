@@ -49,6 +49,7 @@ Options:
     --users             Retrieve system users.
     --passwords         Retrieve system users password hashes.
     --privileges        Retrieve system users privileges.
+    --ps-version        Retrieve PowerShell's version number.
 
   File access:
     These options can be used to access files on the target host.
