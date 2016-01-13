@@ -16,8 +16,9 @@ Options:
   Target:
     This options has to be provided, to define the target URL.
 
-    --url=URL           Target URL.
+    -u URL, --url=URL   Target URL.
     --url-reload        Reload target URL after command execution.
+    -l LOGFILE          Parse target and data from HTTP proxy log file.
 
   Request:
     These options can be used to specify how to connect to the target URL.
