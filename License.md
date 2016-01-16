@@ -8,5 +8,5 @@ This program is distributed in the hope that it will be useful,but WITHOUT ANY W
 The tool is only for testing and academic purposes and can only be used where strict consent has been given. Do not use it for illegal purposes. Developers assume no liability and are not responsible for any misuse or damage caused by this program.
 
 # Developer
- * [Anastasios Stasinopoulos](stasinopoulos@unipi.gr) ([@ancst](https://twitter.com/ancst))
+ * [Anastasios Stasinopoulos](https://github.com/stasinopoulos) ([@ancst](https://twitter.com/ancst))
 
