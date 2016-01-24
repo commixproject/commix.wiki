@@ -81,10 +81,8 @@ Options:
                         (Default: 10000 chars).
     --delay=DELAY       Set Time-delay for time-based and file-based
                         techniques (Default: 1 sec).
-    --tmp-path=TMP_P..  Set remote absolute path of temporary files directory
-                        (Default: /tmp/).
-    --root-dir=SRV_R..  Set remote absolute path of web server's root
-                        directory (Default: /var/www/).
+    --tmp-path=TMP_P..  Set the absolute path of web server's temp directory.
+    --root-dir=SRV_R..  Set the absolute path of web server's root directory.
     --alter-shell=AL..  Use an alternative os-shell (e.g. Python).
     --os-cmd=OS_CMD     Execute a single operating system command.
     --base64            Encode the operating system command to Base64 format.
