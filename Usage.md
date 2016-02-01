@@ -38,6 +38,7 @@ Options:
     --auth-data=AUTH..  Login parameters and data.
     --auth-type=AUTH..  HTTP authentication type (e.g. 'basic').
     --auth-cred=AUTH..  HTTP Authentication credentials (e.g. 'admin:admin').
+    --force-ssl         Force usage of SSL/HTTPS.
 
   Enumeration:
     These options can be used to enumerate the target host.
