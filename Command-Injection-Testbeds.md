@@ -1,5 +1,7 @@
 A collection of pwnable web applications and/or VMs (that includes web applications) vulnerable to command injection attacks.
 - [Damn Vulnerable Web App (DVWA) ](http://www.dvwa.co.uk/)
+- [Damn Vulnerable Web Services (DVWS) ](https://github.com/snoopythesecuritydog/dvws)
+- [Damn Small Vulnerable Web (DSVW) ](https://github.com/stamparm/DSVW)
 - [Xtreme Vulnerable Web Application (XVWA) ](https://github.com/s4n7h0/xvwa)
 - [OWASP: Mutillidae](https://www.owasp.org/index.php/Category:OWASP_Mutillidae)
 - [bWAPP: bee-box (v1.6)](http://www.itsecgames.com/)
