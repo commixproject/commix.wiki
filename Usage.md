@@ -12,6 +12,8 @@ Options:
     --version           Show version number and exit.
     --update            Check for updates (apply if any) and exit.
     --output-dir=OUT..  Set custom output directory path.
+    --flush-session     Flush session files for current target.
+    --ignore-session    Ignore results stored in session file.
 
   Target:
     This options has to be provided, to define the target URL.
