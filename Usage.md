@@ -12,6 +12,7 @@ Options:
     --version           Show version number and exit.
     --update            Check for updates (apply if any) and exit.
     --output-dir=OUT..  Set custom output directory path.
+    -s SESSION_FILE     Load session from a stored (.sqlite) file.
     --flush-session     Flush session files for current target.
     --ignore-session    Ignore results stored in session file.
 
