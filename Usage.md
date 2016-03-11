@@ -68,9 +68,9 @@ Options:
     These options can be used increase the detection and/or injection
     capabilities.
 
-    --icmp-exfil=IP_..  The 'icmp exfiltration' injection technique
+    --icmp-exfil=IP_..  The 'icmp exfiltration' injection module.
                         (e.g. 'ip_src=192.168.178.1,ip_dst=192.168.178.3').
-    --shellshock        The 'shellshock' injection technique.
+    --shellshock        The 'shellshock' injection module.
 
   Injection:
     These options can be used to specify which parameters to inject and to
@@ -89,5 +89,6 @@ Options:
     --root-dir=SRV_R..  Set the absolute path of web server's root directory.
     --alter-shell=AL..  Use an alternative os-shell (e.g. Python).
     --os-cmd=OS_CMD     Execute a single operating system command.
+    --os=OS             Force back-end operating system to this value.
     --base64            Encode the operating system command to Base64 format.
 ```
