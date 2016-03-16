@@ -1,6 +1,4 @@
 ```
-Usage: python commix.py [options]
-
 Options:
   -h, --help            Show help and exit.
 
