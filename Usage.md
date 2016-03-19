@@ -68,6 +68,8 @@ Options:
 
     --icmp-exfil=IP_..  The 'icmp exfiltration' injection module.
                         (e.g. 'ip_src=192.168.178.1,ip_dst=192.168.178.3').
+    --dns-server=DNS..  The 'dns exfiltration' injection module.
+                        (Domain name used for DNS exfiltration attack).
     --shellshock        The 'shellshock' injection module.
 
   Injection:
@@ -89,4 +91,7 @@ Options:
     --os-cmd=OS_CMD     Execute a single operating system command.
     --os=OS             Force back-end operating system to this value.
     --base64            Encode the operating system command to Base64 format.
+
+  Miscellaneous:
+    --dependencies      Check for third-party (non-core) dependencies.
 ```
