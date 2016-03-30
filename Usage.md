@@ -1,4 +1,6 @@
 ```
+Usage: python commix.py [options]
+
 Options:
   -h, --help            Show help and exit.
 
@@ -39,6 +41,7 @@ Options:
     --auth-data=AUTH..  Login parameters and data.
     --auth-type=AUTH..  HTTP authentication type (e.g. 'basic').
     --auth-cred=AUTH..  HTTP Authentication credentials (e.g. 'admin:admin').
+    --ignore-401        Ignore HTTP Error 401 (Unauthorized).
     --force-ssl         Force usage of SSL/HTTPS.
 
   Enumeration:
@@ -66,9 +69,9 @@ Options:
     These options can be used increase the detection and/or injection
     capabilities.
 
-    --icmp-exfil=IP_..  The 'icmp exfiltration' injection module.
+    --icmp-exfil=IP_..  The 'ICMP exfiltration' injection module.
                         (e.g. 'ip_src=192.168.178.1,ip_dst=192.168.178.3').
-    --dns-server=DNS..  The 'dns exfiltration' injection module.
+    --dns-server=DNS..  The 'DNS exfiltration' injection module.
                         (Domain name used for DNS exfiltration attack).
     --shellshock        The 'shellshock' injection module.
 
@@ -94,4 +97,5 @@ Options:
 
   Miscellaneous:
     --dependencies      Check for third-party (non-core) dependencies.
+    --skip-waf          Skip heuristic detection of WAF/IPS/IDS protection.
 ```
