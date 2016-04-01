@@ -9,9 +9,11 @@ The classic results-based technique is the simplest and most common command inje
 ##### 1.1.2 Shellshock.
 The popular `Shellshock` bug which was discovered in a tool known as [Bash](https://en.wikipedia.org/wiki/Bash_%28Unix_shell%29) that is widely used by the Unix operating system and many of its variants, including Linux open source software and Apple's OSX. [[1](http://www.troyhunt.com/2014/09/everything-you-need-to-know-about.html)]
 ##### 1.1.3 ICMP exfiltration.
-The ICMP exfiltration technique exfiltrate data using the ping utility.
+The ICMP exfiltration technique, exfiltrates data using the ping utility.
 [[1](http://blog.ring-zer0.com/2014/02/data-exfiltration-on-linux.html)][[2](http://blog.curesec.com/article/blog/23.html)]
-
+##### 1.1.4 DNS exfiltration.
+The DNS exfiltration technique, exfiltrates data using DNS requests.
+[[1](http://www.contextis.com/resources/blog/data-exfiltration-blind-os-command-injection/)]
 #### 1.2 Dynamic code evaluation (aka eval-based) technique.
 Command injections through dynamic code evaluation take place when the vulnerable application uses the eval() function, which is used to dynamically execute code that is passed (to the eval() function) at runtime. Thus, the dynamic code evaluation can also characterized as "executing code, which executes code", since the eval() function is used to interpret a given string as code. Note that the eval() function is provided by many interpreted languages such as Java, Javascript, Python, Perl, PHP and Ruby.
 
