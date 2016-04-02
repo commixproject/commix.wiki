@@ -39,9 +39,9 @@ Options:
     --tor-port=TOR_P..  Set Tor proxy port (Default: 8118).
     --auth-url=AUTH_..  Login panel URL.
     --auth-data=AUTH..  Login parameters and data.
-    --auth-type=AUTH..  HTTP authentication type (e.g. 'basic').
-    --auth-cred=AUTH..  HTTP Authentication credentials (e.g. 'admin:admin').
-    --ignore-401        Ignore HTTP Error 401 (Unauthorized).
+    --auth-type=AUTH..  HTTP authentication type (e.g. 'Basic').
+    --auth-cred=AUTH..  HTTP authentication credentials (e.g. 'admin:admin').
+    --ignore-401        Ignore HTTP error 401 (Unauthorized).
     --force-ssl         Force usage of SSL/HTTPS.
 
   Enumeration:
@@ -90,7 +90,7 @@ Options:
                         techniques (Default: 1 sec).
     --tmp-path=TMP_P..  Set the absolute path of web server's temp directory.
     --root-dir=SRV_R..  Set the absolute path of web server's root directory.
-    --alter-shell=AL..  Use an alternative os-shell (e.g. Python).
+    --alter-shell=AL..  Use an alternative os-shell (e.g. 'Python').
     --os-cmd=OS_CMD     Execute a single operating system command.
     --os=OS             Force back-end operating system to this value.
     --base64            Encode the operating system command to Base64 format.
@@ -98,4 +98,5 @@ Options:
   Miscellaneous:
     --dependencies      Check for third-party (non-core) dependencies.
     --skip-waf          Skip heuristic detection of WAF/IPS/IDS protection.
+
 ```
