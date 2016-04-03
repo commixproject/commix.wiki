@@ -18,3 +18,4 @@ A collection of pwnable web applications and/or VMs (that includes web applicati
 - [w3af-moth](https://github.com/andresriancho/w3af-moth/)
 - [commix-testbed](https://github.com/stasinopoulos/commix-testbed)
 - [command-line-security-300 (school-ctf-winter-2015)](https://github.com/ctfs/write-ups-2015/tree/bb4cfa25cf58f93a006ee75c33410e95fed211e3/school-ctf-winter-2015/exploit/command-line-security-300)
+- [lfi-labs: Small set of PHP scripts to practice exploiting LFI, RFI and CMD injection vulns](https://github.com/paralax/lfi-labs/)
