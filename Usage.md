@@ -39,7 +39,7 @@ Options:
     --tor-port=TOR_P..  Set Tor proxy port (Default: 8118).
     --auth-url=AUTH_..  Login panel URL.
     --auth-data=AUTH..  Login parameters and data.
-    --auth-type=AUTH..  HTTP authentication type (e.g. 'Basic').
+    --auth-type=AUTH..  HTTP authentication type (e.g. 'Basic' or 'Digest').
     --auth-cred=AUTH..  HTTP authentication credentials (e.g. 'admin:admin').
     --ignore-401        Ignore HTTP error 401 (Unauthorized).
     --force-ssl         Force usage of SSL/HTTPS.
@@ -98,5 +98,4 @@ Options:
   Miscellaneous:
     --dependencies      Check for third-party (non-core) dependencies.
     --skip-waf          Skip heuristic detection of WAF/IPS/IDS protection.
-
 ```
