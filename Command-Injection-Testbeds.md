@@ -19,3 +19,4 @@ A collection of pwnable web applications and/or VMs (that includes web applicati
 - [commix-testbed](https://github.com/stasinopoulos/commix-testbed)
 - [command-line-security-300 (school-ctf-winter-2015)](https://github.com/ctfs/write-ups-2015/tree/bb4cfa25cf58f93a006ee75c33410e95fed211e3/school-ctf-winter-2015/exploit/command-line-security-300)
 - [lfi-labs](https://github.com/paralax/lfi-labs/)
+- [SickOs (1.1)](https://www.vulnhub.com/entry/sickos-11,132/)
