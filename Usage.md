@@ -47,6 +47,7 @@ Options:
   Enumeration:
     These options can be used to enumerate the target host.
 
+    --all               Retrieve everything.
     --current-user      Retrieve current user name.
     --hostname          Retrieve current hostname.
     --is-root           Check if the current user have root privileges.
