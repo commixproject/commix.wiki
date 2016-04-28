@@ -99,7 +99,7 @@ Options:
   Detection:
     These options can be used to customize the detection phase.
 
-    --level=LEVEL       Level of tests to perform (1-3, Default: 1 chars).
+    --level=LEVEL       Level of tests to perform (1-3, Default: 1).
 
   Miscellaneous:
     --dependencies      Check for third-party (non-core) dependencies.
