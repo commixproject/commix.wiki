@@ -26,6 +26,7 @@ Options:
   Request:
     These options can be used to specify how to connect to the target URL.
 
+    --data=DATA         Data string to be sent through POST.
     --host=HOST         HTTP Host header.
     --referer=REFERER   HTTP Referer header.
     --user-agent=AGENT  HTTP User-Agent header.
@@ -80,8 +81,7 @@ Options:
     These options can be used to specify which parameters to inject and to
     provide custom injection payloads.
 
-    --data=DATA         POST data to inject (use 'INJECT_HERE' tag to specify
-                        the testable parameter).
+    -p TEST_PARAMETER   Testable parameter(s).
     --suffix=SUFFIX     Injection payload suffix string.
     --prefix=PREFIX     Injection payload prefix string.
     --technique=TECH    Specify injection technique(s) to use.
@@ -96,7 +96,13 @@ Options:
     --os=OS             Force back-end operating system to this value.
     --base64            Encode the operating system command to Base64 format.
 
+  Detection:
+    These options can be used to customize the detection phase.
+
+    --level=LEVEL       Level of tests to perform (1-3, Default: 1 chars).
+
   Miscellaneous:
     --dependencies      Check for third-party (non-core) dependencies.
     --skip-waf          Skip heuristic detection of WAF/IPS/IDS protection.
+
 ```
