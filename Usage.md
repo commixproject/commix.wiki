@@ -7,7 +7,7 @@ Options:
   General:
     These options relate to general matters.
 
-    --verbose           Enable the verbose mode.
+    -v VERBOSE          Verbosity level: 0-1 (default 0)
     --install           Install 'commix' to your system.
     --version           Show version number and exit.
     --update            Check for updates (apply if any) and exit.
@@ -94,7 +94,7 @@ Options:
     --alter-shell=AL..  Use an alternative os-shell (e.g. 'Python').
     --os-cmd=OS_CMD     Execute a single operating system command.
     --os=OS             Force back-end operating system to this value.
-    --base64            Encode the operating system command to Base64 format.
+    --tamper=TAMPER     Use given script(s) for tampering injection data.
 
   Detection:
     These options can be used to customize the detection phase.
