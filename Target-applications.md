@@ -2,6 +2,7 @@
   * PHP
   * Python
   * Ruby
+  * CGI
 
 **Unsupported target applications:**
   * JSP
