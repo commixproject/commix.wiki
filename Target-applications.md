@@ -3,6 +3,7 @@
   * Python
   * Ruby
   * CGI
+  * GCH
 
 **Unsupported target applications:**
   * JSP
