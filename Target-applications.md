@@ -1,6 +1,7 @@
 **Supported target applications:**
   * PHP
   * Python
+  * Perl
   * Ruby
   * CGI
   * GCH
