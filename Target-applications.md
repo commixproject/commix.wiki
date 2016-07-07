@@ -8,4 +8,4 @@
 
 **Unsupported target applications:**
   * JSP
-  * ASP / ASPX
+  * ASP.NET
