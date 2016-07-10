@@ -5,7 +5,7 @@
   * Ruby
   * CGI
   * GCH
+  * ASP.NET
 
 **Unsupported target applications:**
   * JSP
-  * ASP.NET
