@@ -16,4 +16,5 @@
 * [[Filters Bypasses]]
 * [[Target Applications]]
 * [[Command Injection Testbeds]]
-* [[Upload shells]]
+* [[Reverse Shells]]
+* [[Upload Shells]]
