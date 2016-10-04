@@ -1,5 +1,5 @@
 ```
-Usage: python commix.py [options]
+Usage: python commix.py [option(s)]
 
 Options:
   -h, --help            Show help and exit.
@@ -7,7 +7,7 @@ Options:
   General:
     These options relate to general matters.
 
-    -v VERBOSE          Verbosity level: 0-1 (default 0)
+    -v VERBOSE          Verbosity level (0-1, Default: 0).
     --install           Install 'commix' to your system.
     --version           Show version number and exit.
     --update            Check for updates (apply if any) and exit.
@@ -22,6 +22,8 @@ Options:
     -u URL, --url=URL   Target URL.
     --url-reload        Reload target URL after command execution.
     -l LOGFILE          Parse target and data from HTTP proxy log file.
+    --crawl=CRAWLDEPTH  Crawl the website starting from the target URL (1-2,
+                        Default: 0).
 
   Request:
     These options can be used to specify how to connect to the target URL.
