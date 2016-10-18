@@ -7,7 +7,7 @@ Options:
   General:
     These options relate to general matters.
 
-    -v VERBOSE          Verbosity level (0-1, Default: 0).
+    -v VERBOSE          Verbosity level (0-2, Default: 0).
     --install           Install 'commix' to your system.
     --version           Show version number and exit.
     --update            Check for updates (apply if any) and exit.
