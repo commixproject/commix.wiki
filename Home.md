@@ -1,4 +1,4 @@
-![](http://i.imgur.com/RrsCwpz.png)
+![](http://i.imgur.com/lKgb3lq.png)
 
 Welcome to the [**commix**](https://github.com/stasinopoulos/commix/) wiki! 
 
