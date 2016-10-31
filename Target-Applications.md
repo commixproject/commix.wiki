@@ -8,4 +8,4 @@
   * ASP.NET
 
 **Unsupported target applications:**
-  * JSP
+  * [JSP](https://github.com/commixproject/commix/issues/33)
