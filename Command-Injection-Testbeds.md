@@ -21,3 +21,4 @@ A collection of pwnable web applications and/or VMs (that includes web applicati
 - [lfi-labs](https://github.com/paralax/lfi-labs/)
 - [SickOs (1.1)](https://www.vulnhub.com/entry/sickos-11,132/)
 - [Testsparker](http://php.testsparker.com/)
+- [GracefulSecurity Vulnerable VM](https://www.gracefulsecurity.com/vulnvm/)
