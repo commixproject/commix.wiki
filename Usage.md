@@ -15,15 +15,20 @@ Options:
     -s SESSION_FILE     Load session from a stored (.sqlite) file.
     --flush-session     Flush session files for current target.
     --ignore-session    Ignore results stored in session file.
+    -t TRAFFIC_FILE     Log all HTTP traffic into a textual file.
+    --batch             Never ask for user input, use the default behaviour.
 
   Target:
     This options has to be provided, to define the target URL.
 
     -u URL, --url=URL   Target URL.
     --url-reload        Reload target URL after command execution.
-    -l LOGFILE          Parse target and data from HTTP proxy log file.
+    -l LOGFILE          Parse target from HTTP proxy log file.
+    -m BULKFILE         Scan multiple targets given in a textual file.
+    -r REQUESTFILE      Load HTTP request from a file.
     --crawl=CRAWLDEPTH  Crawl the website starting from the target URL (1-2,
                         Default: 0).
+    -x SITEMAP_URL      Parse target(s) from remote sitemap(.xml) file.
 
   Request:
     These options can be used to specify how to connect to the target URL.
@@ -97,6 +102,7 @@ Options:
     --os-cmd=OS_CMD     Execute a single operating system command.
     --os=OS             Force back-end operating system to this value.
     --tamper=TAMPER     Use given script(s) for tampering injection data.
+    --msf-path=MSF_P..  Set a local path where metasploit is installed.
 
   Detection:
     These options can be used to customize the detection phase.
@@ -104,8 +110,10 @@ Options:
     --level=LEVEL       Level of tests to perform (1-3, Default: 1).
     --skip-calc         Skip the mathematic calculation during the detection
                         phase.
+    --skip-empty        Skip testing the parameter(s) with empty value(s).
 
   Miscellaneous:
     --dependencies      Check for third-party (non-core) dependencies.
     --skip-waf          Skip heuristic detection of WAF/IPS/IDS protection.
+    --offline           Work in offline mode.
 ```
