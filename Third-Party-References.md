@@ -6,3 +6,6 @@
 * [TrustedSec Security Podcast Episode 6](https://www.trustedsec.com/may-2015/tsp-episode-6-show-notes/) (by [TrustedSec](https://twitter.com/TrustedSec))
 * [Commix Tool Tests Web Apps Against Command Injection Flaws](http://news.softpedia.com/news/Commix-Tool-Tests-Web-Apps-Against-Command-Injection-Flaws-477728.shtml) (by [softpedia](https://twitter.com/softpedia))
 * [Commix - Command Injection Attack Tool](http://www.darknet.org.uk/2015/04/commix-command-injection-attack-tool/) (by [Darknet.org.uk](https://twitter.com/THEdarknet))
+* [Testing for Command Injection (OTG-INPVAL-013)](https://www.owasp.org/index.php/Testing_for_Command_Injection_(OTG-INPVAL-013)) (by [OWASP](https://www.owasp.org/))
+* [Exploit Command Injection Vulnearbility with Commix and Netcat](http://www.hackingarticles.in/exploit-command-injection-vulnearbility-commix-netcat/) (by [Hacking Articles](http://www.hackingarticles.in))
+* [Command Injection to Meterpreter using Commix](http://www.hackingarticles.in/command-injection-meterpreter-using-commix/) (by [Hacking Articles](http://www.hackingarticles.in))
