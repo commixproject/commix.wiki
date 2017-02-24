@@ -17,6 +17,7 @@ Options:
     --ignore-session    Ignore results stored in session file.
     -t TRAFFIC_FILE     Log all HTTP traffic into a textual file.
     --batch             Never ask for user input, use the default behaviour.
+    --charset=CHARSET   Force character encoding used for data retrieval.
 
   Target:
     This options has to be provided, to define the target URL.
@@ -94,8 +95,9 @@ Options:
     --technique=TECH    Specify injection technique(s) to use.
     --maxlen=MAXLEN     Set the max length of output for time-related
                         injection techniques (Default: 10000 chars).
-    --delay=DELAY       Set custom time delay for time-related injection
-                        techniques (Default: 1 sec).
+    --delay=DELAY       Seconds to delay between each HTTP request.
+    --time-sec=TIMESEC  Seconds to delay the OS response for time-related
+                        injection techniques (Default 1).
     --tmp-path=TMP_P..  Set the absolute path of web server's temp directory.
     --root-dir=SRV_R..  Set the absolute path of web server's root directory.
     --alter-shell=AL..  Use an alternative os-shell (e.g. 'Python').
