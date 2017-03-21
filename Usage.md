@@ -99,7 +99,8 @@ Options:
     --time-sec=TIMESEC  Seconds to delay the OS response for time-related
                         injection techniques (Default 1).
     --tmp-path=TMP_P..  Set the absolute path of web server's temp directory.
-    --root-dir=SRV_R..  Set the absolute path of web server's root directory.
+    --web-root=WEB_R..  Set the web server document root directory (e.g.
+                        "/var/www").
     --alter-shell=AL..  Use an alternative os-shell (e.g. 'Python').
     --os-cmd=OS_CMD     Execute a single operating system command.
     --os=OS             Force back-end operating system to this value.
@@ -118,4 +119,5 @@ Options:
     --dependencies      Check for third-party (non-core) dependencies.
     --skip-waf          Skip heuristic detection of WAF/IPS/IDS protection.
     --offline           Work in offline mode.
+    --wizard            Simple wizard interface for beginner users.
 ```
