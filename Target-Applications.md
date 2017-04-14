@@ -5,7 +5,5 @@
   * Ruby
   * CGI
   * GCH
-  * ASP.NET
-
-**Unsupported target applications:**
-  * [JSP](https://github.com/commixproject/commix/issues/33)
+  * ASP.NET _(Experimental)_
+  * JSP _(Experimental)_ 
