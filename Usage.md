@@ -52,6 +52,8 @@ Options:
     --auth-cred=AUTH..  HTTP authentication credentials (e.g. 'admin:admin').
     --ignore-401        Ignore HTTP error 401 (Unauthorized).
     --force-ssl         Force usage of SSL/HTTPS.
+    --ignore-redirects  Ignore redirection attempts.
+    --retries=RETRIES   Retries when the connection timeouts (Default: 3).
 
   Enumeration:
     These options can be used to enumerate the target host.
@@ -96,8 +98,7 @@ Options:
     --maxlen=MAXLEN     Set the max length of output for time-related
                         injection techniques (Default: 10000 chars).
     --delay=DELAY       Seconds to delay between each HTTP request.
-    --time-sec=TIMESEC  Seconds to delay the OS response for time-related
-                        injection techniques (Default 1).
+    --time-sec=TIMESEC  Seconds to delay the OS response (Default 1).
     --tmp-path=TMP_P..  Set the absolute path of web server's temp directory.
     --web-root=WEB_R..  Set the web server document root directory (e.g.
                         "/var/www").
@@ -118,6 +119,7 @@ Options:
   Miscellaneous:
     --dependencies      Check for third-party (non-core) dependencies.
     --skip-waf          Skip heuristic detection of WAF/IPS/IDS protection.
+    --mobile            Imitate smartphone through HTTP User-Agent header.
     --offline           Work in offline mode.
     --wizard            Simple wizard interface for beginner users.
 ```
