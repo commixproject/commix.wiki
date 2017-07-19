@@ -118,6 +118,7 @@ Options:
 
   Miscellaneous:
     --dependencies      Check for third-party (non-core) dependencies.
+    --purge-output      Safely remove all content from output directory.
     --skip-waf          Skip heuristic detection of WAF/IPS/IDS protection.
     --mobile            Imitate smartphone through HTTP User-Agent header.
     --offline           Work in offline mode.
