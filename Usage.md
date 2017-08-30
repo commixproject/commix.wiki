@@ -105,7 +105,8 @@ Options:
                         "/var/www").
     --alter-shell=AL..  Use an alternative os-shell (e.g. 'Python').
     --os-cmd=OS_CMD     Execute a single operating system command.
-    --os=OS             Force back-end operating system to this value.
+    --os=OS             Force back-end operating system (e.g. 'Windows' or
+                        'Unix').
     --tamper=TAMPER     Use given script(s) for tampering injection data.
     --msf-path=MSF_P..  Set a local path where metasploit is installed.
 
@@ -124,4 +125,5 @@ Options:
     --mobile            Imitate smartphone through HTTP User-Agent header.
     --offline           Work in offline mode.
     --wizard            Simple wizard interface for beginner users.
+    --disable-coloring  Disable console output coloring.
 ```
