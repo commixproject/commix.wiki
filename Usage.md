@@ -1,6 +1,4 @@
 ```
-Usage: python commix.py [option(s)]
-
 Options:
   -h, --help            Show help and exit.
 
@@ -102,13 +100,15 @@ Options:
     --time-sec=TIMESEC  Seconds to delay the OS response (Default 1).
     --tmp-path=TMP_P..  Set the absolute path of web server's temp directory.
     --web-root=WEB_R..  Set the web server document root directory (e.g.
-                        "/var/www").
+                        '/var/www').
     --alter-shell=AL..  Use an alternative os-shell (e.g. 'Python').
     --os-cmd=OS_CMD     Execute a single operating system command.
     --os=OS             Force back-end operating system (e.g. 'Windows' or
                         'Unix').
     --tamper=TAMPER     Use given script(s) for tampering injection data.
     --msf-path=MSF_P..  Set a local path where metasploit is installed.
+    --backticks         Use backticks instead of "$()", for commands
+                        substitution.
 
   Detection:
     These options can be used to customize the detection phase.
