@@ -1,4 +1,6 @@
 ```
+Usage: python commix.py [option(s)]
+
 Options:
   -h, --help            Show help and exit.
 
@@ -16,6 +18,7 @@ Options:
     -t TRAFFIC_FILE     Log all HTTP traffic into a textual file.
     --batch             Never ask for user input, use the default behaviour.
     --charset=CHARSET   Force character encoding used for data retrieval.
+    --check-internet    Check internet connection before assessing the target.
 
   Target:
     This options has to be provided, to define the target URL.
@@ -40,7 +43,8 @@ Options:
     --param-del=PDEL    Set character for splitting parameter values.
     --cookie=COOKIE     HTTP Cookie header.
     --cookie-del=CDEL   Set character for splitting cookie values.
-    --headers=HEADERS   Extra headers (e.g. 'Header1:Value1\nHeader2:Value2').
+    -H HEADER, --hea..  Extra header (e.g. 'X-Forwarded-For: 127.0.0.1').
+    --headers=HEADERS   Extra headers (e.g. 'Accept-Language: fr\nETag: 123').
     --proxy=PROXY       Use a HTTP proxy (e.g. '127.0.0.1:8080').
     --tor               Use the Tor network.
     --tor-port=TOR_P..  Set Tor proxy port (Default: 8118).
