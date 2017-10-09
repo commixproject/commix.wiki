@@ -1,6 +1,4 @@
 ```
-Usage: python commix.py [option(s)]
-
 Options:
   -h, --help            Show help and exit.
 
@@ -98,6 +96,7 @@ Options:
     --suffix=SUFFIX     Injection payload suffix string.
     --prefix=PREFIX     Injection payload prefix string.
     --technique=TECH    Specify injection technique(s) to use.
+    --skip-technique..  Specify injection technique(s) to skip.
     --maxlen=MAXLEN     Set the max length of output for time-related
                         injection techniques (Default: 10000 chars).
     --delay=DELAY       Seconds to delay between each HTTP request.
