@@ -1,4 +1,4 @@
-####1. Upload a (metasploit) PHP meterpreter shell on target host.
+### 1. Upload a (metasploit) PHP meterpreter shell on target host.
 
 **Step 1: Create the PHP meterpreter shell (via msfvenom)**
 
@@ -39,7 +39,7 @@ meterpreter >
 
 ***
 
-####2. Upload a Weevely PHP web shell on target host.
+### 2. Upload a Weevely PHP web shell on target host.
 
 **Step 1 : Create the PHP web shell.**
 
