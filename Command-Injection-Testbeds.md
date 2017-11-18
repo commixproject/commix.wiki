@@ -23,3 +23,4 @@ A collection of pwnable web applications and/or VMs (that includes web applicati
 - [Testsparker](http://php.testsparker.com/)
 - [GracefulSecurity Vulnerable VM](https://www.gracefulsecurity.com/vulnvm/)
 - [SecuriCTF Vulnerable VM](https://maze.pentest-challenge.co.uk/downloads/securictf.ova)
+- [Bulldog Vulnerable VM](https://www.vulnhub.com/entry/bulldog-1,211/)
