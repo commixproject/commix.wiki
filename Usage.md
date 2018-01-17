@@ -1,4 +1,6 @@
 ```
+Usage: python commix.py [option(s)]
+
 Options:
   -h, --help            Show help and exit.
 
@@ -15,7 +17,10 @@ Options:
     --ignore-session    Ignore results stored in session file.
     -t TRAFFIC_FILE     Log all HTTP traffic into a textual file.
     --batch             Never ask for user input, use the default behaviour.
-    --charset=CHARSET   Force character encoding used for data retrieval.
+    --encoding=ENCOD..  Force character encoding used for data retrieval (e.g.
+                        GBK).
+    --charset=CHARSET   Time-related injection charset (e.g.
+                        "0123456789abcdef")
     --check-internet    Check internet connection before assessing the target.
 
   Target:
@@ -33,7 +38,7 @@ Options:
   Request:
     These options can be used to specify how to connect to the target URL.
 
-    --data=DATA         Data string to be sent through POST.
+    -d DATA, --data=..  Data string to be sent through POST.
     --host=HOST         HTTP Host header.
     --referer=REFERER   HTTP Referer header.
     --user-agent=AGENT  HTTP User-Agent header.
@@ -93,6 +98,7 @@ Options:
     provide custom injection payloads.
 
     -p TEST_PARAMETER   Testable parameter(s).
+    --skip=SKIP_PARA..  Skip testing for given parameter(s).
     --suffix=SUFFIX     Injection payload suffix string.
     --prefix=PREFIX     Injection payload prefix string.
     --technique=TECH    Specify injection technique(s) to use.
@@ -120,6 +126,8 @@ Options:
     --skip-calc         Skip the mathematic calculation during the detection
                         phase.
     --skip-empty        Skip testing the parameter(s) with empty value(s).
+    --failed-tries=F..  Set a number of failed injection tries, in file-based
+                        technique.
 
   Miscellaneous:
     --dependencies      Check for third-party (non-core) dependencies.
@@ -129,4 +137,5 @@ Options:
     --offline           Work in offline mode.
     --wizard            Simple wizard interface for beginner users.
     --disable-coloring  Disable console output coloring.
+
 ```
