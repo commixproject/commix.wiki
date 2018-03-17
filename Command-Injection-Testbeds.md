@@ -24,3 +24,4 @@ A collection of pwnable web applications and/or VMs (that includes web applicati
 23. [GracefulSecurity Vulnerable VM](https://www.gracefulsecurity.com/vulnvm/)
 24. [SecuriCTF Vulnerable VM](https://maze.pentest-challenge.co.uk/downloads/securictf.ova)
 25. [Bulldog Vulnerable VM](https://www.vulnhub.com/entry/bulldog-1,211/)
+26. [Extreme Vulnerable Node Application (XVNA)](https://github.com/vegabird/xvna)
