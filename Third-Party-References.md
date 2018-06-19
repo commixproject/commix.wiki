@@ -1,3 +1,6 @@
+**Books**
+* [Mastering Kali Linux for Web Penetration Testing](https://www.packtpub.com/networking-and-servers/mastering-kali-linux-web-penetration-testing) (by [Michael McPhee](https://twitter.com/mikey_mcphee))
+
 **Third Party References**
 * [Command and Shell Code Injection Scenarios with Commix and Shellter](http://resources.infosecinstitute.com/command-and-shell-code-injection-scenarios-with-commix-and-shellter/) (by [Nikos Danopoulos](https://twitter.com/nikosdanopoulos))
 * [Attacking Damn Vulnerable Web Services](https://github.com/snoopythesecuritydog/dvws/blob/master/Attacking%20Damn%20Vulnerable%20Web%20Services.pdf) (by [snoopy_security](https://twitter.com/snoopy_security))
