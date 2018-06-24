@@ -1,4 +1,5 @@
 **Books**
+* Stasinopoulos, A., Ntantogian, C. & Xenakis, C. Int. J. Inf. Secur. (2018). ([https://doi.org/10.1007/s10207-018-0399-z](https://doi.org/10.1007/s10207-018-0399-z))
 * [Mastering Kali Linux for Web Penetration Testing](https://www.packtpub.com/networking-and-servers/mastering-kali-linux-web-penetration-testing) (by [Michael McPhee](https://twitter.com/mikey_mcphee))
 
 **Third Party References**
