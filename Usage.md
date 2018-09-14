@@ -131,11 +131,11 @@ Options:
 
   Miscellaneous:
     --dependencies      Check for third-party (non-core) dependencies.
-    --purge-output      Safely remove all content from output directory.
+    --list-tampers      Display list of available tamper scripts
+    --purge             Safely remove all content from commix data directory.
     --skip-waf          Skip heuristic detection of WAF/IPS/IDS protection.
     --mobile            Imitate smartphone through HTTP User-Agent header.
     --offline           Work in offline mode.
     --wizard            Simple wizard interface for beginner users.
     --disable-coloring  Disable console output coloring.
-
 ```
