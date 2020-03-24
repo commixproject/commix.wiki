@@ -1,7 +1,4 @@
 ```
-Usage: python commix.py [option(s)]
-
-Options:
   -h, --help            Show help and exit.
 
   General:
@@ -48,7 +45,7 @@ Options:
     --cookie-del=CDEL   Set character for splitting cookie values.
     -H HEADER, --hea..  Extra header (e.g. 'X-Forwarded-For: 127.0.0.1').
     --headers=HEADERS   Extra headers (e.g. 'Accept-Language: fr\nETag: 123').
-    --proxy=PROXY       Use a HTTP proxy (e.g. '127.0.0.1:8080').
+    --proxy=PROXY       Use a proxy to connect to the target URL.
     --tor               Use the Tor network.
     --tor-port=TOR_P..  Set Tor proxy port (Default: 8118).
     --tor-check         Check to see if Tor is used properly.
@@ -56,7 +53,7 @@ Options:
     --auth-data=AUTH..  Login parameters and data.
     --auth-type=AUTH..  HTTP authentication type (e.g. 'Basic' or 'Digest').
     --auth-cred=AUTH..  HTTP authentication credentials (e.g. 'admin:admin').
-    --ignore-401        Ignore HTTP error 401 (Unauthorized).
+    --ignore-code=IG..  Ignore (problematic) HTTP error code (e.g. 401).
     --force-ssl         Force usage of SSL/HTTPS.
     --ignore-redirects  Ignore redirection attempts.
     --retries=RETRIES   Retries when the connection timeouts (Default: 3).
