@@ -17,4 +17,3 @@
 * [[Target Applications]]
 * [[Command Injection Testbeds]]
 * [[Getting Shells]]
-* [[Upload Shells]]
