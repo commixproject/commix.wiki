@@ -1,4 +1,4 @@
-A collection of pwnable web applications and/or VMs (that includes web applications) vulnerable to command injection attacks.
+A collection of applications and virtual machines vulnerable to command injection attacks.
 1. [Damn Vulnerable Web App (DVWA) ](http://www.dvwa.co.uk/)
 2. [Damn Vulnerable Web Services (DVWS) ](https://github.com/snoopythesecuritydog/dvws)
 3. [Damn Small Vulnerable Web (DSVW) ](https://github.com/stamparm/DSVW)
