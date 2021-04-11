@@ -6,9 +6,6 @@
 * [[Download and update]]
 * [[Module Development]]
 * [[License]]
-
-<br>
-
 ----
 #### Exploitation
 * [[Techniques]]
@@ -16,9 +13,6 @@
 * [[Target Applications]]
 * [[Command Injection Testbeds]]
 * [[Getting Shells]]
-
-<br>
-
 ----
 #### Miscellaneous
 * [[Presentations]]
