@@ -2,13 +2,13 @@
 ----
 #### User's manual
 * [[Usage]]
-* [[Usage Examples]]
+* [[Techniques]]
 * [[Download and update]]
 * [[Module Development]]
 * [[License]]
 ----
 #### Exploitation
-* [[Techniques]]
+* [[Usage Examples]]
 * [[Filters Bypasses]]
 * [[Target Applications]]
 * [[Command Injection Testbeds]]
