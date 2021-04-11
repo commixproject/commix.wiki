@@ -9,5 +9,5 @@
   </p>
 </p>
 
-## Official Wiki
+### Official Wiki
 At the right side panel, you can find detailed information about [**Commix Project**](https://github.com/commixproject/commix/).
