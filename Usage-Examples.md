@@ -35,25 +35,25 @@
 
 `root@kali:~/commix# python commix.py --url="http://192.168.178.4/cgi-bin/status/" --shellshock`
 
-#### 9. Exploiting [commix-testbed (cookie)](https://github.com/stasinopoulos/commix-testbed/tree/master/cookie) using cookie-based injection:
+#### 9. Exploiting [commix-testbed (cookie)](https://github.com/commixproject/commix-testbed/blob/master/scenarios/cookie/cookie(classic).php) using cookie-based injection:
 
-`root@kali:~/commix# python commix.py --url="http://192.168.2.8/commix-testbed/scenarios/cookie/cookie(blind).php" --cookie="addr=127.0.0.1"`
+`root@kali:~/commix# python commix.py --url="http://127.0.0.1/scenarios/cookie/cookie(classic).php" --cookie="addr=127.0.0.1"`
 
-#### 10. Exploiting [commix-testbed (user-agent)](https://github.com/stasinopoulos/commix-testbed/tree/master/user-agent) using ua-based injection:
+#### 10. Exploiting [commix-testbed (user-agent)](https://github.com/commixproject/commix-testbed/blob/master/scenarios/user-agent/ua(classic).php) using user-agent-based injection:
 
-`root@kali:~/commix# python commix.py --url="http://192.168.2.4/commix-testbed/scenarios/user-agent/ua(blind).php" --level=3`
+`root@kali:~/commix# python commix.py --url="http://127.0.0.1/scenarios/user-agent/ua(blind).php" --level=3`
 
-#### 11. Exploiting [commix-testbed (referer)](https://github.com/stasinopoulos/commix-testbed/tree/master/referer) using referer-based injection:
+#### 11. Exploiting [commix-testbed (referer)](https://github.com/commixproject/commix-testbed/blob/master/scenarios/referer/referer(classic).php) using referer-based injection:
 
-`root@kali:~/commix# python commix.py --url="http://192.168.2.4/commix-testbed/scenarios/referer/referer(classic).php" --level=3`
+`root@kali:~/commix# python commix.py --url="http://127.0.0.1/scenarios/referer/referer(classic).php" --level=3`
 
 #### 12. Exploiting [Flick 2](https://www.vulnhub.com/entry/flick-2,122/) using custom headers and base64 encoding option:
 
 `root@kali:~/commix# python commix.py --url="https://192.168.2.12/do/cmd/*" --headers="X-UUID:commix\nX-Token:dTGzPdMJlOoR3CqZJy7oX9JU72pvwNEF" --base64`
 
-#### 13. Exploiting [commix-testbed (JSON-based)](https://github.com/stasinopoulos/commix-testbed/tree/master/scenarios/regular/POST) using JSON POST data:
+#### 13. Exploiting [commix-testbed (JSON-based)](https://github.com/commixproject/commix-testbed/blob/master/scenarios/regular/POST/classic_json.php) using JSON POST data:
 
-`root@kali:~/commix# python commix.py --url="http://192.168.2.11/commix-testbed/scenarios/regular/POST/classic_json.php" --data='{"addr":"127.0.0.1","name":"ancst"}'`
+`root@kali:~/commix# python commix.py --url="http://127.0.0.1/scenarios/regular/POST/classic_json.php" --data='{"addr":"127.0.0.1","name":"ancst"}'`
 
 #### 14. Exploiting [SickOs 1.1](https://www.vulnhub.com/entry/sickos-11,132/) using shellshock module and HTTP proxy:
 
