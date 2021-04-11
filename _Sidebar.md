@@ -3,7 +3,7 @@
 #### User's manual
 * [[Usage]]
 * [[Techniques]]
-* [[Download & Update]]
+* [[Download and Update]]
 * [[Module Development]]
 * [[License]]
 ----
