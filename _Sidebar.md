@@ -6,8 +6,6 @@
 * [[Download and update]]
 * [[Module Development]]
 * [[License]]
-* [[Presentations]]
-* [[Third Party References]]
 
 <br>
 
@@ -18,3 +16,10 @@
 * [[Target Applications]]
 * [[Command Injection Testbeds]]
 * [[Getting Shells]]
+
+<br>
+
+----
+#### Miscellaneous
+* [[Presentations]]
+* [[Third Party References]]
