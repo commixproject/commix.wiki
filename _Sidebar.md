@@ -1,4 +1,4 @@
-### commix wiki pages
+### Contents
 ----
 #### User's manual
 * [[Usage]]
