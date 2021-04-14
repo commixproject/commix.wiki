@@ -1,4 +1,4 @@
-#### 1. Exploiting [Damn Vulnerable Web App](http://www.dvwa.co.uk/):
+#### 1. Exploiting [Damn Vulnerable Web Application](http://www.dvwa.co.uk/):
 
 `python commix.py --url="http://192.168.178.58/DVWA-1.0.8/vulnerabilities/exec/#" --data="ip=127.0.0.1&Submit=submit" --cookie="security=medium; PHPSESSID=nq30op434117mo7o2oe5bl7is4"`
     
@@ -19,7 +19,7 @@
 
 `python commix.py --url="http://192.168.178.8/debug.php" --data="addr=127.0.0.1" --alter-shell="Python"`
 
-#### 5. Exploiting [Damn Vulnerable NodeJS Application (DVNA)](https://github.com/appsecco/dvna):
+#### 5. Exploiting [Damn Vulnerable NodeJS Application](https://github.com/appsecco/dvna):
 
 `python commix.py --url "http://127.0.0.1:9090/app/ping" --data "address=127.0.0.1" --cookie="connect.sid=s%3AIdvte5ieuGQC5C8jt5aSyUTSF8xZtls8.3fwCVsyypx%2BLGXtiF1JTBrqbmjp%2B29vwKoL0uxcHub8"`
 
