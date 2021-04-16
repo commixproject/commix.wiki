@@ -34,6 +34,7 @@ Options:
     --crawl=CRAWLDEPTH  Crawl the website starting from the target URL (1-2,
                         Default: 0).
     -x SITEMAP_URL      Parse target(s) from remote sitemap(.xml) file.
+    --method=METHOD     Force usage of given HTTP method (e.g. PUT)
 
   Request:
     These options can be used to specify how to connect to the target URL.
@@ -59,6 +60,8 @@ Options:
     --ignore-code=IG..  Ignore (problematic) HTTP error code (e.g. 401).
     --force-ssl         Force usage of SSL/HTTPS.
     --ignore-redirects  Ignore redirection attempts.
+    --timeout=TIMEOUT   Seconds to wait before timeout connection (default
+                        30).
     --retries=RETRIES   Retries when the connection timeouts (Default: 3).
 
   Enumeration:
