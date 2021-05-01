@@ -68,8 +68,8 @@
 #### 16. Exploiting [commix-testbed (XML-based)](https://github.com/commixproject/commix-testbed/blob/master/scenarios/regular/POST/classic_xml.php) using XML data:
 `python commix.py --url="http://127.0.0.1/scenarios/regular/POST/classic_xml.php" --data='<?xml version="1.0" encoding="UTF-8"?><ping><addr>127.0.0.1</addr><count>4</count></ping>'`
 
-#### 17. Exploiting [Damn Vulnerable Web Sockets](https://github.com/dawid-czarnecki/HTTP2WebSocket):
-1. Use [HTTP2WebSocket](https://github.com/interference-security/DVWS) to run the listener on port 3333 and connect to dvws.local:8080 web socket app on every HTTP request:
+#### 17. Exploiting [Damn Vulnerable Web Sockets](https://github.com/interference-security/DVWS):
+1. Use [HTTP2WebSocket](https://github.com/dawid-czarnecki/HTTP2WebSocket) to run the listener on port 3333 and connect to dvws.local:8080 web socket app on every HTTP request:
 
 `python3 HTTP2WebSocket.py -l 3333 -t ws://dvws.local:8080`
 
