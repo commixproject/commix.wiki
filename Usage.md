@@ -17,6 +17,7 @@ Options:
     --ignore-session    Ignore results stored in session file.
     -t TRAFFIC_FILE     Log all HTTP traffic into a textual file.
     --batch             Never ask for user input, use the default behaviour.
+    --skip-heuristics   Skip heuristic detection for code injection.
     --encoding=ENCOD..  Force character encoding used for data retrieval (e.g.
                         GBK).
     --charset=CHARSET   Time-related injection charset (e.g.
