@@ -120,8 +120,6 @@ Options:
                         'Unix').
     --tamper=TAMPER     Use given script(s) for tampering injection data.
     --msf-path=MSF_P..  Set a local path where metasploit is installed.
-    --backticks         Use backticks instead of "$()", for commands
-                        substitution.
 
   Detection:
     These options can be used to customize the detection phase.
