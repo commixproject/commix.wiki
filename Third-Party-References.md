@@ -15,3 +15,5 @@
 * [Command Injection to Meterpreter using Commix](http://www.hackingarticles.in/command-injection-meterpreter-using-commix/) (by [Hacking Articles](http://www.hackingarticles.in))
 * [The Tool Box - Episode 4](https://www.youtube.com/watch?v=EjsnmxW94W0) (by [Pentester Academy](https://twitter.com/SecurityTube))
 * [Bypassing Insufficient Blacklisting](https://www.obrela.com/blog/article/60/bypassing-insufficient-blacklisting/) (by [Obrela Labs](https://twitter.com/Obrela_Labs))
+* [Introduction to OS Command Injections - Full Course](https://www.youtube.com/watch?v=9XY2abdWADQ) (by [Cybr](https://twitter.com/cybrcom))
+* [Automed Shell Injections with Commix and the Commix Testbed](https://www.youtube.com/watch?v=dN_PZ-AGDWE) (by [Cybr](https://twitter.com/cybrcom))
