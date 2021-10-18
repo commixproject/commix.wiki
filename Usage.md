@@ -18,8 +18,7 @@ Options:
     -t TRAFFIC_FILE     Log all HTTP traffic into a textual file.
     --batch             Never ask for user input, use the default behaviour.
     --skip-heuristics   Skip heuristic detection for code injection.
-    --encoding=ENCOD..  Force character encoding used for data retrieval (e.g.
-                        GBK).
+    --codec=CODEC       Force codec for character encoding (e.g. 'ascii').
     --charset=CHARSET   Time-related injection charset (e.g.
                         "0123456789abcdef")
     --check-internet    Check internet connection before assessing the target.
