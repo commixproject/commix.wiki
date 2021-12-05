@@ -11,5 +11,4 @@
 
 ### Official Wiki
 At the right side panel, you can find detailed information about [**Commix Project**](https://github.com/commixproject/commix/).
-<h1>Ok</h1>
-</p>    <a href="https://www.facebook.com/kira.kayo.39/"></a>
+
