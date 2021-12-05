@@ -46,15 +46,15 @@
 
 #### 9. Exploiting [commix-testbed (cookie)](https://github.com/commixproject/commix-testbed/blob/master/scenarios/cookie/cookie(classic).php) using cookie-based injection:
 
-`python commix.py --url="http://127.0.0.1/scenarios/cookie/cookie(classic).php" --cookie="addr=127.0.0.1" --level=2`
+`python commix.py --url="http://127.0.0.1/scenarios/cookie/cookie(classic).php" --cookie="addr=127.0.0.1" -p addr`
 
 #### 10. Exploiting [commix-testbed (user-agent)](https://github.com/commixproject/commix-testbed/blob/master/scenarios/user-agent/ua(classic).php) using user-agent-based injection:
 
-`python commix.py --url="http://127.0.0.1/scenarios/user-agent/ua(blind).php" --level=3`
+`python commix.py --url="http://127.0.0.1/scenarios/user-agent/ua(blind).php" -p user-agent`
 
 #### 11. Exploiting [commix-testbed (referer)](https://github.com/commixproject/commix-testbed/blob/master/scenarios/referer/referer(classic).php) using referer-based injection:
 
-`python commix.py --url="http://127.0.0.1/scenarios/referer/referer(classic).php" --level=3`
+`python commix.py --url="http://127.0.0.1/scenarios/referer/referer(classic).php" -p referer`
 
 #### 12. Exploiting [Flick 2](https://www.vulnhub.com/entry/flick-2,122/) using custom headers and base64 encoding option:
 
