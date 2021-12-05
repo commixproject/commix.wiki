@@ -8,7 +8,3 @@
     <a href="http://www.twitter.com/commixproject"><img alt="Twitter" src="https://img.shields.io/badge/twitter-@commixproject-blue.svg"></a>
   </p>
 </p>
-
-
-###
-At the right side panel, you can find detailed information about [**Commix Project**](https://github.com/commixproject/commix/).
