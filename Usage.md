@@ -63,6 +63,7 @@ Options:
     --timeout=TIMEOUT   Seconds to wait before timeout connection (default
                         30).
     --retries=RETRIES   Retries when the connection timeouts (Default: 3).
+    --drop-set-cookie   Ignore Set-Cookie header from response.
 
   Enumeration:
     These options can be used to enumerate the target host.
