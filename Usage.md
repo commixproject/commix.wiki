@@ -8,7 +8,7 @@ Options:
     These options relate to general matters.
 
     -v VERBOSE          Verbosity level (0-4, Default: 0).
-    --install           Install 'commix' to your system.
+    --install           Install commix to your system.
     --version           Show version number and exit.
     --update            Check for updates (apply if any) and exit.
     --output-dir=OUT..  Set custom output directory path.
@@ -22,6 +22,7 @@ Options:
     --charset=CHARSET   Time-related injection charset (e.g.
                         "0123456789abcdef")
     --check-internet    Check internet connection before assessing the target.
+    --answers=ANSWERS   Set predefined answers (e.g. "quit=N,follow=N")
 
   Target:
     This options has to be provided, to define the target URL.
@@ -31,8 +32,8 @@ Options:
     -l LOGFILE          Parse target from HTTP proxy log file.
     -m BULKFILE         Scan multiple targets given in a textual file.
     -r REQUESTFILE      Load HTTP request from a file.
-    --crawl=CRAWLDEPTH  Crawl the website starting from the target URL (1-2,
-                        Default: 0).
+    --crawl=CRAWLDEPTH  Crawl the website starting from the target URL
+                        (Default: 1).
     -x SITEMAP_URL      Parse target(s) from remote sitemap(.xml) file.
     --method=METHOD     Force usage of given HTTP method (e.g. PUT)
 
@@ -60,7 +61,7 @@ Options:
     --ignore-code=IG..  Ignore (problematic) HTTP error code (e.g. 401).
     --force-ssl         Force usage of SSL/HTTPS.
     --ignore-redirects  Ignore redirection attempts.
-    --timeout=TIMEOUT   Seconds to wait before timeout connection (default
+    --timeout=TIMEOUT   Seconds to wait before timeout connection (Default:
                         30).
     --retries=RETRIES   Retries when the connection timeouts (Default: 3).
     --drop-set-cookie   Ignore Set-Cookie header from response.
@@ -91,10 +92,6 @@ Options:
     These options can be used increase the detection and/or injection
     capabilities.
 
-    --icmp-exfil=IP_..  The 'ICMP exfiltration' injection module.
-                        (e.g. 'ip_src=192.168.178.1,ip_dst=192.168.178.3').
-    --dns-server=DNS..  The 'DNS exfiltration' injection module.
-                        (Domain name used for DNS exfiltration attack).
     --shellshock        The 'shellshock' injection module.
 
   Injection:
@@ -110,7 +107,7 @@ Options:
     --maxlen=MAXLEN     Set the max length of output for time-related
                         injection techniques (Default: 10000 chars).
     --delay=DELAY       Seconds to delay between each HTTP request.
-    --time-sec=TIMESEC  Seconds to delay the OS response (Default 1).
+    --time-sec=TIMESEC  Seconds to delay the OS response (Default: 1).
     --tmp-path=TMP_P..  Set the absolute path of web server's temp directory.
     --web-root=WEB_R..  Set the web server document root directory (e.g.
                         '/var/www').
@@ -133,7 +130,8 @@ Options:
 
   Miscellaneous:
     --dependencies      Check for third-party (non-core) dependencies.
-    --list-tampers      Display list of available tamper scripts
+    --list-tampers      Display list of available tamper scripts.
+    --no-logging        Disable logging to a file.
     --purge             Safely remove all content from commix data directory.
     --skip-waf          Skip heuristic detection of WAF/IPS/IDS protection.
     --mobile            Imitate smartphone through HTTP User-Agent header.
