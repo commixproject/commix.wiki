@@ -34,6 +34,7 @@ Options:
     -r REQUESTFILE      Load HTTP request from a file.
     --crawl=CRAWLDEPTH  Crawl the website starting from the target URL
                         (Default: 1).
+    --crawl-exclude=..  Regexp to exclude pages from crawling (e.g. "logout").
     -x SITEMAP_URL      Parse target(s) from remote sitemap(.xml) file.
     --method=METHOD     Force usage of given HTTP method (e.g. PUT)
 
@@ -131,6 +132,7 @@ Options:
   Miscellaneous:
     --dependencies      Check for third-party (non-core) dependencies.
     --list-tampers      Display list of available tamper scripts.
+    --alert=ALERT       Run host OS command(s) when injection point is found.
     --no-logging        Disable logging to a file.
     --purge             Safely remove all content from commix data directory.
     --skip-waf          Skip heuristic detection of WAF/IPS/IDS protection.
