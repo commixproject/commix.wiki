@@ -130,7 +130,7 @@ Options:
                         technique.
 
   Miscellaneous:
-    --dependencies      Check for third-party (non-core) dependencies.
+    --ignore-depende..  Ignore all required third-party library dependencies.
     --list-tampers      Display list of available tamper scripts.
     --alert=ALERT       Run host OS command(s) when injection point is found.
     --no-logging        Disable logging to a file.
