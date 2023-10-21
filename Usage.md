@@ -57,7 +57,7 @@ Options:
     --tor-check         Check to see if Tor is used properly.
     --auth-url=AUTH_..  Login panel URL.
     --auth-data=AUTH..  Login parameters and data.
-    --auth-type=AUTH..  HTTP authentication type (e.g. 'Basic' or 'Digest').
+    --auth-type=AUTH..  HTTP authentication type (Basic, Digest, Bearer).
     --auth-cred=AUTH..  HTTP authentication credentials (e.g. 'admin:admin').
     --ignore-code=IG..  Ignore (problematic) HTTP error code (e.g. 401).
     --force-ssl         Force usage of SSL/HTTPS.
@@ -128,6 +128,7 @@ Options:
     --skip-empty        Skip testing the parameter(s) with empty value(s).
     --failed-tries=F..  Set a number of failed injection tries, in file-based
                         technique.
+    --smart             Perform thorough tests only if positive heuristic(s).
 
   Miscellaneous:
     --ignore-depende..  Ignore all required third-party library dependencies.
