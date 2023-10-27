@@ -61,6 +61,7 @@ Options:
     --auth-cred=AUTH..  HTTP authentication credentials (e.g. 'admin:admin').
     --ignore-code=IG..  Ignore (problematic) HTTP error code (e.g. 401).
     --force-ssl         Force usage of SSL/HTTPS.
+    --ignore-proxy      Ignore system default proxy settings.
     --ignore-redirects  Ignore redirection attempts.
     --timeout=TIMEOUT   Seconds to wait before timeout connection (Default:
                         30).
