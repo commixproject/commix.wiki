@@ -16,13 +16,14 @@ Options:
     --flush-session     Flush session files for current target.
     --ignore-session    Ignore results stored in session file.
     -t TRAFFIC_FILE     Log all HTTP traffic into a textual file.
+    --time-limit=TIM..  Run with a time limit in seconds (e.g. 3600).
     --batch             Never ask for user input, use the default behaviour.
     --skip-heuristics   Skip heuristic detection for code injection.
     --codec=CODEC       Force codec for character encoding (e.g. 'ascii').
     --charset=CHARSET   Time-related injection charset (e.g.
-                        "0123456789abcdef")
+                        '0123456789abcdef').
     --check-internet    Check internet connection before assessing the target.
-    --answers=ANSWERS   Set predefined answers (e.g. "quit=N,follow=N")
+    --answers=ANSWERS   Set predefined answers (e.g. 'quit=N,follow=N').
 
   Target:
     This options has to be provided, to define the target URL.
@@ -34,9 +35,9 @@ Options:
     -r REQUESTFILE      Load HTTP request from a file.
     --crawl=CRAWLDEPTH  Crawl the website starting from the target URL
                         (Default: 1).
-    --crawl-exclude=..  Regexp to exclude pages from crawling (e.g. "logout").
+    --crawl-exclude=..  Regexp to exclude pages from crawling (e.g. 'logout').
     -x SITEMAP_URL      Parse target(s) from remote sitemap(.xml) file.
-    --method=METHOD     Force usage of given HTTP method (e.g. PUT)
+    --method=METHOD     Force usage of given HTTP method (e.g. 'PUT').
 
   Request:
     These options can be used to specify how to connect to the target URL.
