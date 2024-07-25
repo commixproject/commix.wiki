@@ -6,6 +6,7 @@ A collection of applications and virtual machines vulnerable to command injectio
 * [Damn Vulnerable Web Sockets (DVWS) ](https://github.com/interference-security/DVWS)
 * [Xtreme Vulnerable Web Application (XVWA) ](https://github.com/s4n7h0/xvwa)
 * [OWASP: Mutillidae](https://www.owasp.org/index.php/Category:OWASP_Mutillidae)
+* [OWASP: VulnerableApp](https://github.com/SasanLabs/VulnerableApp/)
 * [bWAPP: bee-box (v1.6)](http://www.itsecgames.com/)
 * [Persistence](https://www.vulnhub.com/entry/persistence-1,103/)
 * [Pentester Lab: Web For Pentester](https://www.vulnhub.com/entry/pentester-lab-web-for-pentester,71/)
