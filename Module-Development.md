@@ -1,5 +1,3 @@
-# Developing and importing custom modules
-
 Commix supports modular design, making it easy to extend its capabilities or tailor its behavior by creating and integrating custom Python modules. This flexibility is useful for penetration testers, researchers, and developers who want to experiment with new exploitation techniques or automate specific tasks.
 
 ## Creating a new module
