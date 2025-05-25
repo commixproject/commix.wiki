@@ -1,4 +1,4 @@
-# Usage Examples across vulnerable applications
+# Usage examples across vulnerable applications
 
 Commix offers comprehensive support for command injection exploitation across a wide range of backend technologies and web application environments. Its flexible payload generation and injection techniques enable it to target diverse server-side languages and frameworks, including but not limited to the most commonly used ones. 
 
