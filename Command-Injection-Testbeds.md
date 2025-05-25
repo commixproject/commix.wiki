@@ -1,4 +1,6 @@
-A collection of applications and virtual machines vulnerable to command injection attacks.
+This is a curated collection of deliberately vulnerable applications and virtual machines designed to simulate real-world command injection attack scenarios. It serves as a practical resource for security professionals, penetration testers, and developers to learn, test, and demonstrate command injection vulnerabilities in a controlled environment.
+
+Each application and VM in this collection includes known command injection flaws, offering hands-on opportunities to practice exploitation techniques, understand common vulnerabilities, and develop effective mitigation strategies.
 * [Damn Vulnerable Web App (DVWA) ](http://www.dvwa.co.uk/)
 * [Damn Vulnerable Web Services (DVWS) ](https://github.com/snoopythesecuritydog/dvws)
 * [Damn Small Vulnerable Web (DSVW) ](https://github.com/stamparm/DSVW)
