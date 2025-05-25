@@ -8,8 +8,8 @@
 * [[License]]
 
 #### Exploitation
-* [[Usage Examples]]
-* [[Filters Bypasses]]
+* [[Usage examples across vulnerable applications]]
+* [[Filters bypass examples]]
 * [[Getting Shells]]
 
 #### Miscellaneous
