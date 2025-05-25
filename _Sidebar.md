@@ -15,5 +15,5 @@
 #### Miscellaneous
 * [[Presentations]] - Conference talks, demos, and public presentations where commix has been featured or discussed.
 * [[Screenshots]] - Visual examples of commix in action
-* [[Third Party References]] - References to commix in books, articles, research papers, blog posts, etc
-* [[Command Injection Testbeds]] - A curated list of intentionally vulnerable web applications and platforms for safely testing commix
+* [[Third party references]] - References to commix in books, articles, research papers, blog posts, etc
+* [[Command injection testbeds]] - A curated list of intentionally vulnerable web applications and platforms for safely testing commix
