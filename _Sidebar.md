@@ -3,8 +3,8 @@
 #### User's manual
 * [[Usage]] - Exhaustive breakdown of all options and switches together with examples
 * [[Techniques]] - Techniques supported by commix
-* [[Download and Update]] - Keep it up-to-date
-* [[Module Development]] - Comprehensive guide for extending commix by developing custom modules
+* [[Download and update]] - Keep it up-to-date
+* [[Module development]] - Comprehensive guide for extending commix by developing custom modules
 * [[License]] - Copyright information
 
 #### Exploitation
