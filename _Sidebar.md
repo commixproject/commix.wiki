@@ -10,11 +10,10 @@
 #### Exploitation
 * [[Usage Examples]]
 * [[Filters Bypasses]]
-* [[Target Applications]]
-* [[Command Injection Testbeds]]
 * [[Getting Shells]]
 
 #### Miscellaneous
 * [[Presentations]]
 * [[Screenshots]]
 * [[Third Party References]]
+* [[Command Injection Testbeds]]
