@@ -1,5 +1,3 @@
-# Download and Update
-
 Commix is a cross-platform command-line tool that can be easily downloaded and updated using `Git`, or by retrieving the latest packaged archive from the official repository.
 
 ### Clone the Official Repository (Recommended)
