@@ -1,5 +1,5 @@
 
-## Techniques
+# Techniques
 
 **Commix** is capable of **detecting** and **exploiting** a wide range of **command injection** vulnerabilities across various scenarios. These techniques are broadly categorized based on how command execution results are observed by the attacker.
 
