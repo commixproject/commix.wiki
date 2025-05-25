@@ -159,7 +159,7 @@ www-data
 ```
 
 ---
-# Web Shells
+## Web shells
 
 Web shells allow interactive command execution or file management via a web server, usually by uploading or creating a malicious script on the target.
 
@@ -263,7 +263,7 @@ total 16
 ```
 
 ---
-# Notes and best practices
+## Notes and best practices
 
 - Replace `YOUR_IP` and `TARGET_IP` with appropriate attacker and target IP addresses.
 - Choose the reverse shell method based on the environment and available binaries on the target.
