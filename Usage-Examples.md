@@ -1,5 +1,17 @@
 ### Usage Examples across vulnerable applications
 
+Commix offers comprehensive support for command injection exploitation across a wide range of backend technologies and web application environments. Its flexible payload generation and injection techniques enable it to target diverse server-side languages and frameworks, including but not limited to the most commonly used ones. 
+
+This broad compatibility allows penetration testers and security researchers to assess and exploit command injection vulnerabilities in applications developed with various programming languages and platforms, ensuring thorough and effective testing coverage.
+- PHP - Classic and advanced injection scenarios in PHP applications, including cookie, header, and POST parameters.
+- Python - Injection in Python-powered web services, including Flask, Django, and custom APIs.
+- Perl - CGI and other Perl-based web services vulnerable to command injection.
+- Ruby - Exploitation of Ruby web apps or services with injection points.
+- CGI - Classic Common Gateway Interface scripts (any language) vulnerable to shell injection.
+- GCH - Generic command handler-based injection points.
+- ASP.NET _([Experimental](https://gist.github.com/stasinopoulos/95ce3d164fec1d477f80ea3675be2021))_ - Emerging support for command injection in ASP.NET applications.
+- JSP _([Experimental](https://gist.github.com/stasinopoulos/95861570bdd6c9ab70325cc9ca68afd3))_ - Experimental handling of Java Server Pages environments.
+
 This document presents a curated collection of Commix usage examples targeting various intentionally vulnerable applications. Each example includes:
 - A short explanation of the technique or scenario.
 - The vulnerable target endpoint or parameter.
