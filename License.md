@@ -1,4 +1,4 @@
-Copyright (C) 2014-2025 [Anastasios Stasinopoulos](a.stasinopoulos@protonmail.com).
+commix is (C) 2014-2025 [Anastasios Stasinopoulos](mailto:a.stasinopoulos@protonmail.com).
 
 This program is free software: you can redistribute it and/or modify it under the terms of the [GNU General Public License](http://www.gnu.org/licenses/gpl.html) as published by the [Free Software Foundation](http://www.fsf.org/), either version 3 of the License, or any later version with the clarifications and exceptions described in the [license](https://github.com/stasinopoulos/commix/blob/master/readme/COPYING) file.
 
