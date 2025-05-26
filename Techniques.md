@@ -2,14 +2,14 @@
 
 ### Summary of Injection Techniques
 
-| Type                     | Technique                  | Output Access       | Speed       | Requirements                             |
-|--------------------------|----------------------------|----------------------|-------------|-------------------------------------------|
-| Results-Based            | Classic                    | Direct (in response) | Fast        | Output must be reflected                  |
-| Results-Based            | Dynamic Code Evaluation    | Direct (via env vars)| Fast        | Output must be reflected                  |
-| Results-Based            | Shellshock Module          | Direct (via env vars)| Fast        | Bash-based CGI or similar setup           |
-| Blind                    | Time-Based                 | Indirect (via timing)| Slow        | Delay observable in response time         |
-| Semi-Blind               | File-Based                 | Indirect (via file)  | Moderate    | Writable directory and file access        |
-| Semi-Blind               | Tempfile-Based             | Indirect (via timing)| Slow        | Writable temp dir + timing-based readout  |
+| Type                     | Technique                  | Output Access               | Speed       | Requirements                             |
+|--------------------------|----------------------------|-----------------------------|-------------|-------------------------------------------|
+| Results-Based            | Classic                    | Direct (in response)        | Fast        | Output must be reflected                  |
+| Results-Based            | Dynamic Code Evaluation    | Direct (in response)       | Fast        | Output must be reflected                  |
+| Results-Based            | Shellshock Module          | Direct (via env vars)        | Fast        | Bash-based CGI or similar setup           |
+| Blind                    | Time-Based                 | Indirect (via timing)       | Slow        | Delay observable in response time         |
+| Semi-Blind               | File-Based                 | Indirect (via file)         | Moderate    | Writable directory and file access        |
+| Semi-Blind               | Tempfile-Based             | Indirect (via file + timing)| Slow        | Writable temp dir + timing-based readout  |
 
 
 ---
