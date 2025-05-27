@@ -10,14 +10,9 @@ This broad compatibility allows penetration testers and security researchers to 
 - ASP.NET _([Experimental](https://gist.github.com/stasinopoulos/95ce3d164fec1d477f80ea3675be2021))_ - Emerging support for command injection in ASP.NET applications.
 - JSP _([Experimental](https://gist.github.com/stasinopoulos/95861570bdd6c9ab70325cc9ca68afd3))_ - Experimental handling of Java Server Pages environments.
 
-This document presents a curated collection of Commix usage examples targeting various intentionally vulnerable applications. Each example includes:
+This document presents a curated collection of commix usage examples targeting various intentionally vulnerable applications. 
 
-- A short explanation of the technique or scenario.
-- The vulnerable target endpoint or parameter.
-- The exact command used to exploit the vulnerability.
-
-
-| #  | Target Application                                   | Description                                                                                       |
+| #  | Target application                                   | Description                                                                                       |
 |----|----------------------------------------------------|-------------------------------------------------------------------------------------------------|
 | 1  | [Damn Vulnerable Web Application (DVWA)](http://www.dvwa.co.uk/)  | A deliberately vulnerable PHP/MySQL web app designed to practice and test common web vulnerabilities, including command injection at various security levels. |
 | 2  | [php-Charts 1.0](http://www.exploit-db.com/exploits/25496/)       | An open-source PHP charting tool with a known command injection vulnerability via GET parameters that can be exploited with custom payload encapsulation. |
@@ -27,8 +22,8 @@ This document presents a curated collection of Commix usage examples targeting v
 | 6  | [Kioptrix Level 1.1 (#2)](http://www.kioptrix.com/dlvm/Kioptrix_Level_2.rar) | A vulnerable Linux virtual machine used for penetration testing practice, with command injection in authenticated POST requests. |
 | 7  | [Kioptrix 2014 (#5)](https://www.vulnhub.com/entry/kioptrix-2014-5,62/) | Another Kioptrix VM variant featuring command injection vulnerabilities exploitable through GET requests with header manipulation. |
 | 8  | [CVE-2014-6271 / Shellshock](https://pentesterlab.com/exercises/cve-2014-6271) | A vulnerability affecting Bash shell that allows remote command execution via environment variables; exploitable on vulnerable CGI scripts and HTTP headers. |
-| 9  | [commix-testbed (cookie)](https://github.com/commixproject/commix-testbed/blob/master/scenarios/cookie/cookie(classic).php) | A controlled test environment provided by Commix for experimenting with cookie-based command injection techniques. |
-| 10 | [commix-testbed (user-agent)](https://github.com/commixproject/commix-testbed/blob/master/scenarios/user-agent/ua(classic).php) | Part of the Commix testbed simulating injection via the User-Agent HTTP header to demonstrate header-based command injection. |
+| 9  | [commix-testbed (cookie)](https://github.com/commixproject/commix-testbed/blob/master/scenarios/cookie/cookie(classic).php) | A controlled test environment provided by commix for experimenting with cookie-based command injection techniques. |
+| 10 | [commix-testbed (user-agent)](https://github.com/commixproject/commix-testbed/blob/master/scenarios/user-agent/ua(classic).php) | Part of the commix testbed simulating injection via the User-Agent HTTP header to demonstrate header-based command injection. |
 | 11 | [commix-testbed (referer)](https://github.com/commixproject/commix-testbed/blob/master/scenarios/referer/referer(classic).php) | Commix testbed scenario demonstrating command injection through the Referer HTTP header.       |
 | 12 | [Flick 2](https://www.vulnhub.com/entry/flick-2,122/)             | A vulnerable web application featuring injection points in custom HTTP headers, often used for testing Base64-encoded payloads and token authentication bypasses. |
 | 13 | [commix-testbed (JSON-based)](https://github.com/commixproject/commix-testbed/blob/master/scenarios/regular/POST/classic_json.php) | Commix testbed environment supporting testing of command injection in JSON-formatted HTTP request bodies. |
@@ -36,7 +31,10 @@ This document presents a curated collection of Commix usage examples targeting v
 | 15 | [commix-testbed (XML-based)](https://github.com/commixproject/commix-testbed/blob/master/scenarios/regular/POST/classic_xml.php) | Test environment designed to demonstrate command injection in XML payloads submitted via HTTP requests. |
 | 16 | [Damn Vulnerable Web Sockets](https://github.com/interference-security/DVWS) | A vulnerable web application demonstrating command injection in services accessible only through WebSocket proxies, extending testing capabilities to real-time communication protocols. |
 
-
+Each example includes:
+- A short explanation of the technique or scenario.
+- The vulnerable target endpoint or parameter.
+- The exact command used to exploit the vulnerability.
 
 ---
 
@@ -95,7 +93,7 @@ python commix.py --url="http://192.168.178.55/php-charts_v1.0/wizard/index.php?t
 #### 3. [OWASP Mutillidae](https://www.owasp.org/index.php/Category:OWASP_Mutillidae)
 
 **Description:**  
-`POST` parameter in DNS lookup feature, with custom headers and proxy. This example uses Commix to inject via `target_host` while supplying additional headers and routing traffic through a proxy (e.g., `Burp Suite`).
+`POST` parameter in DNS lookup feature, with custom headers and proxy. This example uses commix to inject via `target_host` while supplying additional headers and routing traffic through a proxy (e.g., `Burp Suite`).
 
 **Usage example:**  
 ```bash  
@@ -138,7 +136,7 @@ python commix.py --url="http://127.0.0.1:9090/app/ping" \
 #### 6. [Kioptrix: Level 1.1 (#2)](http://www.kioptrix.com/dlvm/Kioptrix_Level_2.rar)
 
 **Description:**  
-`POST` injection after authentication bypass. This command demonstrates how Commix can handle session-based injections, including logging in via `--auth-url` before attacking.
+`POST` injection after authentication bypass. This command demonstrates how commix can handle session-based injections, including logging in via `--auth-url` before attacking.
 
 **Usage example:**  
 ```bash  
@@ -303,7 +301,7 @@ This setup requires an `HTTP-to-WebSocket` proxy that forwards HTTP requests to 
 python HTTP2WebSocket.py -l 3333 -t ws://dvws.local:8080
 ```
 
-2. Once the HTTP-to-WebSocket proxy is established and listening on the specified port, Commix sends its injection payloads to the proxied HTTP endpoint. By modifying parameters such as addr in the POST data, commix leverages the proxy to interact with the WebSocket-connected backend, triggering command injection vulnerabilities.
+2. Once the HTTP-to-WebSocket proxy is established and listening on the specified port, commix sends its injection payloads to the proxied HTTP endpoint. By modifying parameters such as addr in the POST data, commix leverages the proxy to interact with the WebSocket-connected backend, triggering command injection vulnerabilities.
 
 **Usage example:**  
 ```bash  
