@@ -1,3 +1,5 @@
+This guide breaks down every critical option, command, and technique you need to master commix’s full range of features and capabilities.
+
 ```
 Usage: python commix.py [option(s)]
 
@@ -144,10 +146,9 @@ Options:
     --wizard            Simple wizard interface for beginner users.
     --disable-coloring  Disable console output coloring.
 ```
+---
 
 Below is an exhaustive breakdown of all options and switches together with examples.
-
----
 
 # General options
 
@@ -246,7 +247,7 @@ python commix.py --url="http://www.target.com/vuln.php?addr=1" --output-dir="/tm
 Option: `-s SESSION_FILE`
 
 **Description:**  
-This option allows you to load a previously saved session from a `.sqlite` file. commix creates and maintains persistent session files for each scan, storing valuable information such as detected injection points, tested parameters, and scan progress. By specifying this option, you can resume a scan exactly where it left off - saving time, avoiding redundant testing, and enabling deeper follow-up analysis. This is particularly useful when working on long assessments or revisiting targets at a later stage. You may also provide a custom file path if you're organizing session data for multiple targets in a central location.
+This option allows you to load a previously saved session from a `.sqlite` file. Commix creates and maintains persistent session files for each scan, storing valuable information such as detected injection points, tested parameters, and scan progress. By specifying this option, you can resume a scan exactly where it left off - saving time, avoiding redundant testing, and enabling deeper follow-up analysis. This is particularly useful when working on long assessments or revisiting targets at a later stage. You may also provide a custom file path if you're organizing session data for multiple targets in a central location.
 
 **Notes:**  
 - Sessions are automatically saved in the `.output/` directory - unless a custom path is specified.
@@ -269,7 +270,7 @@ It can be useful when:
 - You want to rerun a scan from scratch with new options
 - You’ve updated commix and want to avoid compatibility issues with older session files
 
-By using this option, commix removes the corresponding .sqlite file and regenerates it from the beginning of the scan.
+By using this option, commix removes the corresponding `.sqlite` file and regenerates it from the beginning of the scan.
 
 **Notes:**  
 - Use `--flush-session` cautiously, as it clears all stored session data and forces commix to perform fresh scans from scratch.  
@@ -529,7 +530,7 @@ These options configure the details of the HTTP request sent to the target, such
 Option: `-d DATA,` `--data=DATA`
 
 **Description:**  
-By default, Commix uses the HTTP `GET` method to send requests. However, if you provide data using the `--data` option (which includes key-value pairs meant for the request body), commix automatically switches to using the `POST` method. This allows it to simulate form submissions or API interactions that rely on request bodies. 
+By default, commix uses the HTTP `GET` method to send requests. However, if you provide data using the `--data` option (which includes key-value pairs meant for the request body), commix automatically switches to using the `POST` method. This allows it to simulate form submissions or API interactions that rely on request bodies. 
 
 It can be useful for:
 - Sending the request as `POST` instead of `GET`, which may be necessary when targeting endpoints that only accept or process input through the request body. This approach also helps bypass certain server-side filters or access control rules that apply differently to `GET` and `POST` methods.
@@ -880,7 +881,7 @@ python commix.py --url="http://www.target.com/vuln.php?addr=1" --timeout=10
 Option: `--retries=NUM`
 
 **Description:**  
-This option sets the maximum number of times Commix will retry a failed connection attempt (default is `3`). Each retry is triggered only after a connection failure, not on normal timeouts. This feature helps improve scan resilience without restarting the entire process.
+This option sets the maximum number of times commix will retry a failed connection attempt (default is `3`). Each retry is triggered only after a connection failure, not on normal timeouts. This feature helps improve scan resilience without restarting the entire process.
 
 It can be useful with:
 - Intermittent connectivity.
@@ -1104,6 +1105,10 @@ Option: `--shellshock`
 
 **Description:**  
 This option enables Shellshock ([`CVE-2014-6271`](https://nvd.nist.gov/vuln/detail/CVE-2014-6271) and related CVEs) testing module to identify vulnerabilities in `CGI` scripts that rely on the `Bash` shell. The Shellshock bug allows attackers to achieve unauthenticated remote code execution by injecting malicious payloads into specially crafted environment variables—commonly set via HTTP headers such as `User-Agent`, `Referer`, `Cookie`, or custom headers. When Bash processes these variables, it may incorrectly evaluate appended function definitions followed by arbitrary commands. This flaw is particularly critical in web server environments that expose `Bash` through `CGI` interfaces, enabling attackers to execute system-level commands remotely. Successful exploitation can result in full system compromise, data exfiltration, privilege escalation, or lateral movement across the network.
+
+**Note:**  
+- Want to build your own module like this? Check out the [Module Development Guide](https://github.com/commixproject/commix/wiki/Module-development) for a full walkthrough on writing and integrating custom commix modules.
+
 
 **Usage example:**  
 ```bash
@@ -1568,5 +1573,16 @@ Commix will parse each line of input as a potential target, applying its injecti
 ```bash
 echo "www.target.com" | waybackurls | grep vuln.php | python commix.py --data="addr=1" --os-cmd="whoami" --batch
 ```
+
+---
+
+## Exploitation Guides
+Dive deeper into commix’s features with practical, battle-tested strategies that boost your testing efficiency and fine-tune your precision in real-world scenarios.
+
+* Dive into a rich collection of practical, real-world examples demonstrating how commix can be leveraged against popular vulnerable targets such as DVWA, Mutillidae, and various specialized testbeds. The **[usage examples](https://github.com/commixproject/commix/wiki/Usage-examples)** section offers step-by-step examples illustrating everything from simple injection points to complex exploitation scenarios.
+
+* Master the art of evasion with advanced payload tricks, creative encoding methods, and innovative techniques designed to bypass common input sanitization routines and Web Application Firewalls (WAFs). The **[filters bypass examples](https://github.com/commixproject/commix/wiki/Filters-bypass-examples)** section, covers a range of evasion techniques—such as whitespace manipulation, character encoding, separator chaining, and other advanced methods—to help you effectively bypass defenses.
+
+* Unlock the power of commix with comprehensive examples for gaining interactive access to your target systems. The **[getting shells](https://github.com/commixproject/commix/wiki/Getting-shells)** section offers step-by-step examples on delivering, triggering, and maintaining reliable shell access throughout your assessments.
 
 ---
