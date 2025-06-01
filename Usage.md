@@ -675,14 +675,16 @@ python commix.py --url="http://www.target.com/vuln.php?addr=1" \
 --headers="Accept-Language: en-US\nUser-Agent: CustomAgent/1.0\nCache-Control: no-cache"
 ```
 
-### Route all traffic through specified HTTP proxy
+### Route all traffic through specified `HTTP` proxy
 Option: `--proxy=PROXY`
 
 **Description:**  
-This option routes all HTTP requests sent by commix through a specified HTTP proxy server. An HTTP proxy acts as an intermediary between your tool and the target server, forwarding requests and responses. Using an HTTP proxy can help you anonymize your traffic by hiding your original IP address, capture and log request/response data for analysis, or bypass network restrictions such as firewalls or IP-based blocking. The proxy address should include the scheme and the port number (e.g., `http://127.0.0.1:8080`).
+This option routes all HTTP requests sent by commix through a specified `HTTP` proxy server. An `HTTP` proxy acts as an intermediary between your tool and the target server, forwarding requests and responses. Using an `HTTP` proxy can help you anonymize your traffic by hiding your original IP address, capture and log request/response data for analysis, or bypass network restrictions such as firewalls or IP-based blocking. The proxy address should include the scheme and the port number (e.g., `http://127.0.0.1:8080`).
 
-Note: 
-- Currently, this option supports **HTTP proxies exclusively** and does not support SOCKS or other proxy types.
+**Note:**  
+- Currently, this option provides native support for `HTTP` proxies only and does not support `SOCKS4`, `SOCKS5`, or other proxy protocols out of the box. If you need to use a `SOCKS` proxy, or want to bridge a `SOCKS` proxy with an `HTTP` proxy (e.g., for traffic inspection or compatibility purposes), refer to the relevant usage sections in the documentation [[1]](https://github.com/commixproject/commix/wiki/Usage#using-socks-proxies), [[2]](https://github.com/commixproject/commix/wiki/Usage/#bridging-socks-with-http-proxy-for-traffic-inspection).
+
+
 
 **Usage example:**  
 ```bash
