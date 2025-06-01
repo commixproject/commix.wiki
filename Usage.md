@@ -1552,7 +1552,7 @@ python commix.py --url="http://www.target.com/vuln.php?addr=1" --disable-colorin
 
 ## Advanced usage tips
 
-### Parsing target addresses from piped input  
+### Parsing target addresses from piped input (`stdin`) 
 Commix supports reading target URLs directly from standard input (`stdin`), allowing seamless integration with other tools in a command-line pipeline. This enables powerful automation workflows where targets are dynamically discovered and tested in real-time without manual intervention.
 
 **Description:**  
@@ -1573,6 +1573,41 @@ Commix will parse each line of input as a potential target, applying its injecti
 ```bash
 echo "www.target.com" | waybackurls | grep vuln.php | python commix.py --data="addr=1" --os-cmd="whoami" --batch
 ```
+
+### Using `SOCKS` proxies
+
+Commix supports proxy usage via the `--proxy` option, but this is limited to `HTTP` and `HTTPS` proxies only. This limitation means that `SOCKS4` or `SOCKS5` proxies are **not supported natively**. 
+
+**Description:**  
+ProxyChains is a powerful tool that enables transparent routing of all TCP traffic through one or more `SOCKS` proxies, such as a remote VPS `SOCKS` tunnel. It supports multi-hop `SOCKS` proxy chaining (e.g., Tor → SSH Tunnel → VPS), providing enhanced anonymity and routing flexibility. This makes it ideal for applications like commix, which do not natively support `SOCKS` proxies, allowing them to benefit from `SOCKS`-based tunneling **without requiring any internal configuration changes**.
+
+To configure ProxyChains, edit its configuration file—typically located at `/etc/proxychains.conf` for system-wide settings or `~/.proxychains/proxychains.conf` for per-user configurations. Then, add your `SOCKS` proxy entry at the end of the file:
+
+```bash
+# remote SOCKS proxy
+# socks5 your.proxy.ip 1080
+```
+
+> **Important: To prevent DNS leaks—where DNS requests bypass the proxy and could reveal your real IP address—make sure to uncomment or add the `proxy_dns` directive in your ProxyChains configuration file. Enabling this setting ensures that all DNS queries are routed through the proxy chain, maintaining your anonymity and privacy.**
+
+**Usage example:**  
+```bash
+proxychains python commix.py --url="http://www.target.com/vuln.php?addr=1"
+```
+
+### Bridging `SOCKS` with `HTTP` proxy for traffic inspection
+
+**Description:**  
+If you want to inspect or manipulate commix traffic in Burp Suite but your network only provides access to a `SOCKS` proxy, you’ll need to set up a local `HTTP` proxy endpoint that forwards traffic through the `SOCKS` proxy. This acts as a "bridge" converting `SOCKS`-level traffic (which commix doesn’t natively support) into an `HTTP` proxy interface that commix can interact with.
+
+Tools like [redsocks](https://github.com/darkk/redsocks) or `proxychains` + Burp Suite listener can handle this bridging. Configure commix to use the local `HTTP` proxy via the `--proxy` option. Once the `SOCKS-to-HTTP` bridge is live (e.g., on `127.0.0.1:8080`), you can instruct commix to route its traffic through it like so.
+
+**Usage example:**  
+```bash
+python commix.py --url="http://target.com/vuln.php?input=1" --proxy="http://127.0.0.1:8080"
+```
+
+> This allows commix to function as if it’s using a regular `HTTP` proxy, while the traffic is actually being tunneled over `SOCKS`.
 
 ---
 
