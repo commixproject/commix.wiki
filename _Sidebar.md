@@ -5,6 +5,7 @@
 * [[Techniques]] - Techniques supported by commix
 * [[Download and update]] - Keep it up-to-date
 * [[Module development]] - Comprehensive guide for extending commix by developing custom modules
+* [[Third party libraries]] - Breakdown of third-party components utilized in commix
 * [[License]] - Copyright information
 
 #### Exploitation
