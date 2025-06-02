@@ -774,7 +774,9 @@ Specify the HTTP authentication scheme to use when accessing the target applicat
 
 **Usage example:**  
 ```bash
-python commix.py --url="http://www.target.com/vuln.php?addr=1" --auth-type="basic" --auth-cred="username:password"
+python commix.py --url="http://www.target.com/vuln.php?addr=1"  \
+--auth-type="basic"  \
+--auth-cred="username:password"
 ```
 
 ### Set HTTP authentication credentials
@@ -1068,7 +1070,9 @@ This option enables you to remotely create or overwrite files on the target syst
 
 **Usage example:**  
 ```bash
-python commix.py --url="http://www.target.com/vuln.php?addr=1" --file-write="local.txt" --file-dest="/tmp/remote.txt"
+python commix.py --url="http://www.target.com/vuln.php?addr=1"  \
+--file-write="local.txt"  \
+--file-dest="/tmp/remote.txt"
 ```
 
 ### Upload a local file to the target server
@@ -1084,7 +1088,9 @@ This option enables commix to transfer custom payloads, scripts, or files to the
 
 **Usage example:**  
 ```bash
-python commix.py --url="http://www.target.com/vuln.php?addr=1" --file-upload="local.txt" --file-dest="/tmp/remote.txt"
+python commix.py --url="http://www.target.com/vuln.php?addr=1"  \
+--file-upload="local.txt"  \
+--file-dest="/tmp/remote.txt"
 ```
 
 ### Set absolute target path for file write or upload 
@@ -1095,7 +1101,9 @@ This option works in combination with `--file-write` or `--file-upload` to speci
 
 **Usage examples:**  
 ```bash
-python commix.py --url="http://www.target.com/vuln.php?addr=1"  --file-upload="local.txt" --file-dest="/tmp/local.txt"
+python commix.py --url="http://www.target.com/vuln.php?addr=1"   \
+--file-upload="local.txt"  \
+--file-dest="/tmp/local.txt"
 ```
 
 ---
@@ -1146,7 +1154,9 @@ This option allows you to exclude specific parameters from the scanning and test
 
 **Usage example:**  
 ```bash
-python commix.py --url="http://www.target.com/vuln.php?addr=1" --data="id=2&addr=1&test=3" --skip="test"
+python commix.py --url="http://www.target.com/vuln.php?addr=1"  \
+--data="id=2&addr=1&test=3"  \
+--skip="test"
 ```
 
 ### Append custom string (to all injection payloads)
@@ -1194,6 +1204,7 @@ By default, commix tests all available command injection techniques to maximize 
 **Notes:**
 - You can specify one or multiple techniques (e.g., `--technique="ct"`). 
 - Combining techniques allows for a more comprehensive and flexible injection testing strategy.
+- For comprehensive details on each technique, including usage examples and requirements, refer to the [Techniques](https://github.com/commixproject/commix/wiki/Techniques) wiki.
 
 **Usage example:**  
 
