@@ -198,6 +198,21 @@ This option installs commix system-wide, making it accessible globally from any 
 sudo python commix.py --install
 ```
 
+If the above method doesn’t work, you can manually clone the official commix repository and install it using Python’s standard setup script. This approach gives you direct access to the latest source code and provides a flexible installation process.
+
+**Usage example:**  
+```bash
+git clone https://github.com/commixproject/commix.git
+cd commix
+sudo python setup.py install
+```
+
+**Notes:**
+- This method downloads the most recent source code and installs commix system-wide.
+- Administrator privileges are required to place files in system directories and create executable launcher scripts.
+- After installation, you can run `commix` from any terminal session without specifying its full path.
+- To avoid permission issues or keep commix isolated, consider installing it inside a Python virtual environment instead.
+
 ### Display current version
 Option: `--version`
 
