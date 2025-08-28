@@ -52,6 +52,7 @@ Options:
     --param-del=PDEL    Set character for splitting parameter values.
     --cookie=COOKIE     HTTP Cookie header.
     --cookie-del=CDEL   Set character for splitting cookie values.
+    --http1.0           Force (legacy) HTTP/1.0 for requests.
     -H HEADER, --hea..  Extra header (e.g. 'X-Forwarded-For: 127.0.0.1').
     --headers=HEADERS   Extra headers (e.g. 'Accept-Language: fr\nETag: 123').
     --proxy=PROXY       Use a proxy to connect to the target URL.
@@ -659,9 +660,26 @@ Option: `--cookie-del=CDEL`
 **Description:**  
 This option allows you to specify a custom delimiter character to separate multiple cookies in the `Cookie` header. By default, cookies are split using the semicolon (`;`) character. However, in certain applications or testing environments—such as those using custom parsing logic or non-standard formatting—using an alternative delimiter (e.g., `|` or `,`) may be necessary to ensure proper recognition and injection of individual cookie values.This is particularly useful when working with intercepted or reconstructed HTTP traffic that deviates from conventional formatting, or when fuzzing cookie-based injection points.
 
-**Usage example:**  
+**Usage example:**
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --cookie-del="|"
+```
+
+### Force `HTTP/1.0` protocol
+
+Option: `--http1.0`
+
+**Description:**  
+This option forces commix to send all outgoing requests using the legacy `HTTP/1.0` protocol instead of the default `HTTP/1.1`.
+
+**Notes:**
+- Useful for interacting with legacy servers, troubleshooting protocol-specific issues, or working around situations where newer HTTP versions may be unstable or unsupported.
+- `HTTP/1.0` protocol does **not keep connections open by default**, so each request typically opens a new TCP connection. This can add extra overhead and slightly impact performance compared to `HTTP/1.1`, which reuses connections for faster communication.
+- **Warning:** Servers that require `HTTP/1.1` or `HTTP/2` may reject `HTTP/1.0` requests or behave unexpectedly.
+
+**Usage example:**  
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --http1.0
 ```
 
 ### Set extra HTTP header (single)
