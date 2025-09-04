@@ -228,7 +228,7 @@ Commix supports injecting payloads into custom HTTP headers, including authentic
 ```bash  
 python commix.py --url="https://192.168.2.12/do/cmd/*" \
 --headers="X-UUID:commix\nX-Token:dTGzPdMJlOoR3CqZJy7oX9JU72pvwNEF" \
---base64
+--tamper=base64encode
 ```
 
 ---
