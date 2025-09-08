@@ -52,7 +52,7 @@ Options:
     --param-del=PDEL    Set character for splitting parameter values.
     --cookie=COOKIE     HTTP Cookie header.
     --cookie-del=CDEL   Set character for splitting cookie values.
-    --http1.0           Force (legacy) HTTP/1.0 for requests.
+    --http1.0           Force requests to use the HTTP/1.0 protocol.
     -H HEADER, --hea..  Extra header (e.g. 'X-Forwarded-For: 127.0.0.1').
     --headers=HEADERS   Extra headers (e.g. 'Accept-Language: fr\nETag: 123').
     --proxy=PROXY       Use a proxy to connect to the target URL.
