@@ -58,7 +58,6 @@ Options:
     --proxy=PROXY       Use a proxy to connect to the target URL.
     --tor               Use the Tor network.
     --tor-port=TOR_P..  Set Tor proxy port (Default: 8118).
-    --tor-check         Check to see if Tor is used properly.
     --auth-url=AUTH_..  Login panel URL.
     --auth-data=AUTH..  Login parameters and data.
     --auth-type=AUTH..  HTTP authentication type (Basic, Digest, Bearer).
@@ -747,17 +746,6 @@ This option allows you to override the default port used for Tor connections. It
 **Usage example:**  
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --tor --tor-port=9050
-```
-
-### Check if traffic is routed through Tor
-Option: `--tor-check`
-
-**Description:**  
-This option performs a preliminary check to verify Tor network connectivity before initiating the scan. By doing so, it ensures that all outgoing traffic is properly routed through the Tor network, maintaining user anonymity and enhancing privacy. This verification helps prevent accidental exposure of your real IP address by confirming that the Tor proxy or service is active and functioning correctly before any data is sent. This is particularly important in scenarios where anonymity or bypassing network restrictions is critical.
-
-**Usage example:**  
-```bash
-python commix.py --url="http://www.target.com/vuln.php?addr=1" --tor --tor-check
 ```
 
 ### Specify login page URL 
