@@ -90,7 +90,6 @@ Options:
 
     --file-read=FILE..  Read a file from the target host.
     --file-write=FIL..  Write to a file on the target host.
-    --file-upload=FI..  Upload a file on the target host.
     --file-dest=FILE..  Host's absolute filepath to write and/or upload to.
 
   Modules:
@@ -1096,34 +1095,16 @@ python commix.py --url="http://www.target.com/vuln.php?addr=1"  \
 --file-dest="/tmp/remote.txt"
 ```
 
-### Upload a local file to the target server
-Option: `--file-upload=FILE`
-
-**Description:**  
-This option enables commix to transfer custom payloads, scripts, or files to the target system as part of the exploitation process. Uploading allows for advanced post-exploitation activities such as executing remote commands, gathering additional information, or establishing persistent access.
-
-**Notes:**
-- Ensure the target directory is writable; otherwise, the operation will fail.
-- Use responsibly and only with explicit authorization to avoid legal issues.
-- Use along with `--file-dest` to specify the upload location.
-
-**Usage example:**  
-```bash
-python commix.py --url="http://www.target.com/vuln.php?addr=1"  \
---file-upload="local.txt"  \
---file-dest="/tmp/remote.txt"
-```
-
 ### Set absolute target path for file write or upload 
 Option: `--file-dest=FILE`
 
 **Description:**  
-This option works in combination with `--file-write` or `--file-upload` to specify the exact destination path on the target system where files should be created, overwritten, or uploaded. It allows precise control over the location of file operations, ensuring payloads or scripts are placed in the desired directory for successful execution or persistence.
+This option works in combination with `--file-write` to specify the exact destination path on the target system where files should be created or overwritten. It allows precise control over the location of file operations, ensuring payloads or scripts are placed in the desired directory for successful execution or persistence.
 
 **Usage examples:**  
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1"   \
---file-upload="local.txt"  \
+--file-write="local.txt"  \
 --file-dest="/tmp/local.txt"
 ```
 
