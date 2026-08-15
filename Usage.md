@@ -62,7 +62,8 @@ Options:
     --auth-data=AUTH..  Login parameters and data.
     --auth-type=AUTH..  HTTP authentication type (Basic, Digest, Bearer).
     --auth-cred=AUTH..  HTTP authentication credentials (e.g. 'admin:admin').
-    --ignore-code=IG..  Ignore (problematic) HTTP error code (e.g. 401).
+    --abort-code=ABO..  Abort on (problematic) HTTP error code(s) (e.g. 401).
+    --ignore-code=IG..  Ignore (problematic) HTTP error code(s) (e.g. 401).
     --force-ssl         Force usage of SSL/HTTPS.
     --ignore-proxy      Ignore system default proxy settings.
     --ignore-redirects  Ignore redirection attempts.
@@ -90,7 +91,7 @@ Options:
 
     --file-read=FILE..  Read a file from the target host.
     --file-write=FIL..  Write to a file on the target host.
-    --file-dest=FILE..  Host's absolute filepath to write and/or upload to.
+    --file-dest=FILE..  Host's absolute filepath to write to.
 
   Modules:
     These options can be used increase the detection and/or injection
@@ -111,7 +112,9 @@ Options:
     --maxlen=MAXLEN     Set the max length of output for time-related
                         injection techniques (Default: 10000 chars).
     --delay=DELAY       Seconds to delay between each HTTP request.
-    --time-sec=TIMESEC  Seconds to delay the OS response (Default: 1).
+    --time-sec=TIMESEC  Seconds to delay the OS response.
+    --threads=THREADS   Max number of concurrent HTTP requests (default 1, max
+                        10).
     --tmp-path=TMP_P..  Set the absolute path of web server's temp directory.
     --web-root=WEB_R..  Set the web server document root directory (e.g.
                         '/var/www').
@@ -139,7 +142,7 @@ Options:
     --alert=ALERT       Run host OS command(s) when injection point is found.
     --no-logging        Disable logging to a file.
     --purge             Safely remove all content from commix data directory.
-    --skip-waf          Skip heuristic detection of WAF/IPS/IDS protection.
+    --skip-waf          Skip heuristic detection of WAF/IPS protection.
     --mobile            Imitate smartphone through HTTP User-Agent header.
     --offline           Work in offline mode.
     --wizard            Simple wizard interface for beginner users.
@@ -1267,6 +1270,19 @@ This option specifies the time delay used in timing delay injection payloads to 
 **Usage example:**  
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --time-sec=5
+```
+
+### Concurrent HTTP(S) requests
+
+Option: `--threads=THREADS`
+
+**Description:**
+This option specifies the maximum number of concurrent HTTP(S) requests (default is `10`). It can improve performance during brute-force operations and time-related data retrieval by processing multiple requests in parallel. For time-related techniques, character extraction is performed using binary search to reduce the number of requests required.
+
+**Usage example:**
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --threads=10
 ```
 
 ### Set web server temporary directory path for file uploads
