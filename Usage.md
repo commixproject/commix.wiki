@@ -38,6 +38,8 @@ Options:
     --crawl=CRAWLDEPTH  Crawl the website starting from the target URL
                         (Default: 1).
     --crawl-exclude=..  Regexp to exclude pages from crawling (e.g. 'logout').
+    --forms             Parse and test forms on target URL (requires '--
+                        crawl').
     -x SITEMAP_URL      Parse target(s) from remote sitemap(.xml) file.
     --method=METHOD     Force usage of given HTTP method (e.g. 'PUT').
 
@@ -509,6 +511,19 @@ This option lets you exclude pages from crawling by specifying a regular express
 **Usage example:**  
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --crawl-exclude="logout"
+```
+
+### Test HTML forms
+
+Option: `--forms`
+
+**Description:**
+This option parses HTML forms found during crawling and tests their input fields for command injection. It requires the `--crawl` option to discover and test forms on the target website.
+
+**Usage example:**
+
+```bash
+python commix.py --url="http://www.target.com/" --crawl=2 --forms
 ```
 
 ### Scan URLs from `sitemap.xml` 
