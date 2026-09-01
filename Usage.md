@@ -122,6 +122,7 @@ Options:
                         '/var/www').
     --alter-shell=AL..  Use an alternative os-shell (e.g. 'Python').
     --os-cmd=OS_CMD     Execute a single operating system command.
+    --os-shell          Prompt for a command shell.
     --os=OS             Force back-end operating system (e.g. 'Windows' or
                         'Unix').
     --tamper=TAMPER     Use given script(s) for tampering injection data.
@@ -1354,6 +1355,17 @@ It can be useful for:
 **Usage example:**  
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --os-cmd="uname -a"
+```
+
+### Prompt for an interactive command shell
+Option: `--os-shell`
+
+**Description:**  
+This option opens an interactive pseudo-terminal on the target once a command injection vulnerability is confirmed, instead of executing a single command and exiting. The shell starts in the `os_shell` mode and can switch to the reverse and bind TCP modes, as described in [Getting shells](Getting-shells).
+
+**Usage example:**  
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --os-shell
 ```
 
 ### Force OS detection to Windows or Unix/Linux for tailored payloads
