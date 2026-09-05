@@ -37,9 +37,8 @@ The filter validates that the input is a valid domain name using a regex that on
 **Blocking Mechanism Bypass:**  
 Commix appends a suffix like `d.e.f` that fits the domain pattern, allowing payloads to be wrapped in a domain-like string and pass validation.
 
-**Usage example:**  
 ```bash  
-python commix.py --url="http://127.0.0.1/scenarios/filters/lax_domain_name.php" \
+python commix.py --url="http://commix-testbed/scenarios/filters/lax_domain_name.php" \
 --data="addr=127.0.0.1" \
 --suffix="d.e.f"
 ```
@@ -54,9 +53,8 @@ The input is enclosed within multiple nested quotes, making it difficult to esca
 **Blocking Mechanism Bypass:**  
 With `--level=3`, commix crafts payloads with escaping sequences, quote terminations, or concatenations to break out of nested quotes and inject commands effectively.
 
-**Usage example:** 
 ```bash  
-python commix.py --url="http://127.0.0.1/scenarios/filters/nested_quotes.php" \
+python commix.py --url="http://commix-testbed/scenarios/filters/nested_quotes.php" \
 --data="addr=127.0.0.1" \
 --level=3
 ```
@@ -71,9 +69,8 @@ All spaces are stripped from the input, preventing typical shell argument separa
 **Blocking Mechanism Bypass:**  
 Commix uses the `space2ifs` tamper script to replace spaces with the shell’s internal field separator `$IFS`, preserving argument separation without literal spaces.
 
-**Usage example:** 
 ```bash  
-python commix.py --url="http://127.0.0.1/scenarios/filters/no_space.php" \
+python commix.py --url="http://commix-testbed/scenarios/filters/no_space.php" \
 --data="addr=127.0.0.1" \
 --tamper="space2ifs"
 ```
@@ -88,10 +85,8 @@ The filter removes spaces and common shell metacharacters like colon, pipe, and 
 **Blocking Mechanism Bypass:**  
 Commix uses file injection technique (`--technique=f`) to write the payload to a file and execute it, avoiding forbidden characters in input. Also, it uses `space2htab` tamper script to replace spaces with tabs, which can act as separators.
 
-
-**Usage example:** 
 ```bash  
-python commix.py --url="http://127.0.0.1/scenarios/filters/no_space_no_colon_no_pipe_no_ampersand.php" \
+python commix.py --url="http://commix-testbed/scenarios/filters/no_space_no_colon_no_pipe_no_ampersand.php" \
 --data="addr=127.0.0.1" \
 --technique=f \
 --web-root="/var/www/commix-testbed.com/public_html/" \
@@ -108,9 +103,8 @@ Same as previous but additionally blocks the dollar sign `$`, disallowing variab
 **Blocking Mechanism Bypass:**  
 Commix again uses file injection technique (`--technique=f`) and `space2htab` tamper script, avoiding the use of `$` entirely, relying on tabs instead of spaces.
 
-**Usage example:** 
 ```bash  
-python commix.py --url="http://127.0.0.1/scenarios/filters/no_space_no_colon_no_pipe_no_ampersand_no_dollar.php" \
+python commix.py --url="http://commix-testbed/scenarios/filters/no_space_no_colon_no_pipe_no_ampersand_no_dollar.php" \
 --data="addr=127.0.0.1" \
 --technique=f \
 --web-root="/var/www/commix-testbed.com/public_html/" \
@@ -127,9 +121,8 @@ Spaces are allowed but `$`, `|`, `:`, and `&` are blocked, restricting common sh
 **Blocking Mechanism Bypass:**  
 Commix adapts by using file injection technique (`--technique=f`) with `space2htab` tamper script to bypass these filters.
 
-**Usage example:** 
 ```bash  
-python commix.py --url="http://127.0.0.1/scenarios/filters/no_colon_no_pipe_no_ampersand_no_dollar.php" \
+python commix.py --url="http://commix-testbed/scenarios/filters/no_colon_no_pipe_no_ampersand_no_dollar.php" \
 --data="addr=127.0.0.1" \
 --technique=f \
 --web-root="/var/www/commix-testbed.com/public_html/" \
@@ -146,9 +139,8 @@ All whitespace characters are stripped, preventing command separation.
 **Blocking Mechanism Bypass:**  
 Commix uses the `space2ifs` tamper to replace spaces with `$IFS`. Because `$IFS` expands to whitespace in shells, this effectively restores the necessary command separators without using literal whitespace characters.
 
-**Usage example:** 
 ```bash  
-python commix.py --url="http://127.0.0.1/scenarios/filters/no_white_chars.php" \
+python commix.py --url="http://commix-testbed/scenarios/filters/no_white_chars.php" \
 --data="addr=127.0.0.1" \
 --tamper="space2ifs"
 ```
@@ -163,10 +155,8 @@ Input must start with an alphanumeric character and no spaces are allowed.
 **Blocking Mechanism Bypass:**  
 Commix crafts payloads that start with an alphanumeric character to comply with the filter, while replacing spaces with `$IFS` using `space2ifs`tamper script, thus bypassing the whitespace restriction.
 
-
-**Usage example:** 
 ```bash  
-python commix.py --url="http://127.0.0.1/scenarios/filters/no_white_chars_start_alphanum.php" \
+python commix.py --url="http://commix-testbed/scenarios/filters/no_white_chars_start_alphanum.php" \
 --data="addr=127.0.0.1" \
 --tamper="space2ifs"
 ```
@@ -181,9 +171,8 @@ Input must end with a non-alphanumeric character and spaces are disallowed.
 **Blocking Mechanism Bypass:**  
 Commix generates payloads that respect the non-alphanumeric end character constraint, appending safe suffixes such as punctuation. Spaces are replaced with `$IFS` (via `space2ifs` tamper script) to circumvent whitespace filtering.
 
-**Usage example:** 
 ```bash  
-python commix.py --url="http://127.0.0.1/scenarios/filters/no_white_chars_stop_alnum.php" \
+python commix.py --url="http://commix-testbed/scenarios/filters/no_white_chars_stop_alnum.php" \
 --data="addr=127.0.0.1" \
 --tamper="space2ifs"
 ```
@@ -197,9 +186,8 @@ Input ending with alphanumeric characters is blocked, preventing common payload 
 **Blocking Mechanism Bypass:**  
 Commix appends non-alphanumeric suffixes (like semicolon `;` or whitespace) to the payload to pass the filter while preserving execution.
 
-**Usage example:** 
 ```bash  
-python commix.py --url="http://127.0.0.1/scenarios/filters/simple_stop_alphanum.php" \
+python commix.py --url="http://commix-testbed/scenarios/filters/simple_stop_alphanum.php" \
 --data="addr=127.0.0.1"
 ```
 
@@ -213,21 +201,18 @@ Multiple OS commands are blacklisted, blocking common injection keywords.
 **Blocking Mechanism Bypass:**  
 Commix prepends the payload with benign alphanumeric characters to comply with the filter and still execute the intended injection.
 
-**Usage example:** 
 ```bash  
-python commix.py --url="http://127.0.0.1/scenarios/filters/simple_start_alphanum.php" \
+python commix.py --url="http://commix-testbed/scenarios/filters/simple_start_alphanum.php" \
 --data="addr=127.0.0.1"
 ```
 
 ---
 
 #### 12. [multiple_os_commands_blacklisting.php](https://github.com/stasinopoulos/commix-testbed/blob/master/scenarios/filters/multiple_os_commands_blacklisting.php)  
-**Description:**  
 This filter attempts to block known command names (like `echo`,`powershell`,`nc`,`whoami`, etc.) by inspecting keywords. Commix applies the `uninitializedvariable` tamper, which inserts uninitialized shell variables (e.g., `${AB}`, `${TB}` etc) between characters, obfuscating the command in a way that bypasses keyword detection while remaining syntactically valid to the shell.
 
-**Usage example:** 
 ```bash  
-python commix.py --url="http://127.0.0.1/scenarios/filters/multiple_os_commands_blacklisting.php" \
+python commix.py --url="http://commix-testbed/scenarios/filters/multiple_os_commands_blacklisting.php" \
 --data="addr=127.0.0.1" \
 --tamper="uninitializedvariable"
 ```

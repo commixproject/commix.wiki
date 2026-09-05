@@ -4,7 +4,7 @@ This is a **curated collection of deliberately vulnerable web applications and v
 - **Penetration testers** seeking realistic lab environments  
 - **Developers** aiming to understand and mitigate command injection vulnerabilities  
 
-Each entry in this list contains known command injection flaws—some standalone, others part of broader vulnerability suites—allowing users to explore:
+Each entry in this list contains known command injection flaws - some standalone, others part of broader vulnerability suites - allowing users to explore:
 
 - Detection of command injection vectors  
 - Filter bypass and obfuscation techniques  
