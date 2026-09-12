@@ -50,7 +50,7 @@ against real targets.
   modes, and file `download`/`upload` over the established shell.
 * **Enumeration and file access** - current user, hostname, privileges, system information, users
   and password hashes; reading from and writing to files on the target host.
-* **Filter and WAF evasion** - 22 combinable tamper scripts, applied in a deterministic order, chunked
+* **Filter and WAF evasion** - Multiple combinable tamper scripts, applied in a deterministic order, chunked
   transfer encoding, and a set of them turned on by commix itself once protection is detected.
 * **Flexible targeting** - a single URL, a crawl, HTML forms, a sitemap, a proxy log, a bulk file, a
   raw HTTP request file, or piped `stdin`; every request of a log or request file is tested, and

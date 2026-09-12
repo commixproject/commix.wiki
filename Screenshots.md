@@ -9,7 +9,7 @@ are the options in use rather than the target.
 At the default verbosity commix reports only what it concluded. Level `1` adds every payload it
 sends and the `debug` lines behind each decision, which is the quickest way to see *why* a target was
 classified the way it was. Here the heuristic test flags the POST parameter `addr` as likely
-injectable on a Unix-like shell, and the run then confirms three separate techniques against it -
+injectable through a POSIX shell, and the run then confirms three separate techniques against it -
 classic, time-based and file-based - each with its own payload shape. The file-based test is the one
 that asks questions: it needs a writable directory and a URL under which the file it writes can be
 read back. Note the `debug` line skipping the out-of-band test, which only runs when `--oob` is
@@ -59,7 +59,7 @@ shell has to evaluate, so a callback proves execution rather than mere reachabil
 in, the technique is reported as **Out-of-band (HTTPS)** and `os_shell` opens on a target that never
 echoed a byte back.
 
-<img alt="oob-wget" src="https://github.com/user-attachments/assets/f4cdbcc1-6d83-41ca-a952-f0c28837e1aa" />
+<img alt="oob_https" src="https://github.com/user-attachments/assets/f4cdbcc1-6d83-41ca-a952-f0c28837e1aa" />
 
 ## Out-of-band over DNS
 
@@ -76,8 +76,7 @@ the subdomain is enough: commix sees the query arrive at the server and confirms
 without a single byte of command output. Eleven requests, reported as **Out-of-band (DNS)**, and
 `uname -a` then answers through `os_shell` as usual.
 
-<img alt="oob-dns" src="https://github.com/user-attachments/assets/7f7c4502-eca4-4cd9-bddd-1353e9a406f4" />
-
+<img alt="oob_dns" src="https://github.com/user-attachments/assets/7f7c4502-eca4-4cd9-bddd-1353e9a406f4" />
 
 ## Reverse shell
 
