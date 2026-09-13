@@ -300,5 +300,8 @@ total 16
 - Always validate your payload syntax for correct escaping and quoting.
 - Use Metasploit or Weevely for advanced post-exploitation and persistence.
 - Ensure your listener port is open and not blocked by firewalls.
+- A bind shell stops listening once the session ends, so the port does not stay open on the target
+  after you disconnect. Anything a payload needs on disk - a named pipe, a small script - is removed
+  by the payload itself when the shell it served exits.
 - Respect legal and ethical guidelines when performing penetration testing.
 
