@@ -29,6 +29,14 @@ $ python commix.py --update
 
 This will pull and apply the latest updates directly from the official repository.
 
+> [!NOTE]
+> - The update is applied to the directory commix is installed in, whichever directory you happen to
+>   run it from.
+> - Files that git tracks are restored to the repository's own copies before pulling, so local edits
+>   to commix's own source are lost. Anything else you keep in that directory is left untouched.
+> - Where the update cannot be completed - no `git` on the system, no network, or a repository that
+>   has diverged from the official one - commix says why rather than reporting success.
+
 ### Verify installation
 
 To verify that commix is installed and accessible, run:

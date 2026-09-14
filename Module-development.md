@@ -68,7 +68,7 @@ call has to be hand-written into the loader.
 
 ### Step 4: Add the CLI switch
 
-Open `src/utils/menu.py` and add the switch to the `modules` option group. **The `dest` must match
+Open `src/core/parse/cmdline.py` and add the switch to the `modules` option group. **The `dest` must match
 the `MODULES` key exactly** - that is how the loader tells whether the module was requested:
 
 ```python
@@ -111,7 +111,7 @@ To add a new module to commix:
 1. Create `src/core/modules/<name>/` with an `__init__.py` and `<name>.py`.
 2. Define `<name>_handler(url, http_request_method, filename)` as the entry point.
 3. Register it in the `MODULES` dict in `src/core/modules/modules_handler.py`.
-4. Add a matching switch to the `modules` group in `src/utils/menu.py`, with `dest` equal to the
+4. Add a matching switch to the `modules` group in `src/core/parse/cmdline.py`, with `dest` equal to the
    registry key.
 5. Reuse the shared helpers rather than reimplementing requests, file access or the shell modes.
 
