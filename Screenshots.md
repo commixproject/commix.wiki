@@ -10,7 +10,7 @@ At the default verbosity commix reports only what it concluded. Level `1` adds e
 sends and the `debug` lines behind each decision, which is the quickest way to see *why* a target was
 classified the way it was. Here the heuristic test flags the POST parameter `addr` as likely
 injectable through a POSIX shell, and the run then confirms three separate techniques against it -
-classic, time-based and file-based - each with its own payload shape. The file-based test is the one
+results-based, time-based and file-based - each with its own payload shape. The file-based test is the one
 that asks questions: it needs a writable directory and a URL under which the file it writes can be
 read back. Note the `debug` line skipping the out-of-band test, which only runs when `--oob` is
 given. The run ends in `os_shell`, where `uname -a` returns the target's real kernel string.
@@ -70,8 +70,9 @@ channel is blocked, `--oob-transport` changes what the target is asked to speak.
 subdomain is used; only the client changes.
 
 The payload is the interesting part. Rather than assuming a particular resolver is installed, it
-chains four of them with `||` (URL-encoded as `%7c%7c`) - `nslookup`, `getent hosts`, `host` and
-`ping -c1` - so the first one present on the target does the work and the rest never run. A lookup of
+names four of them - `nslookup`, `getent hosts`, `host` and `ping -c1` - chained on the separator
+being tested, so whichever is present does the work and the payload still carries the one operator
+it is there to prove. A lookup of
 the subdomain is enough: commix sees the query arrive at the server and confirms the injection
 without a single byte of command output. Eleven requests, reported as **Out-of-band (DNS)**, and
 `uname -a` then answers through `os_shell` as usual.

@@ -127,6 +127,8 @@ Options:
     --suffix=SUFFIX     Injection payload suffix string.
     --prefix=PREFIX     Injection payload prefix string.
     --technique=TECH    Specify injection technique(s) to use.
+    --type=TYPE         Specify injection type(s) to use.
+    --eval=LANG         Test for code injection (e.g. 'php').
     --skip-technique..  Specify injection technique(s) to skip.
     --oob               Use an out-of-band (OAST) channel over HTTP(S).
     --oob-server=OOB..  Self-hosted interactsh server to use.
@@ -149,7 +151,7 @@ Options:
     --os-cmd=OS_CMD     Execute a single operating system command.
     --os-shell          Prompt for a command shell.
     --os=OS             Force back-end operating system (e.g. 'Windows' or
-                        'Unix').
+                        'Unix-like').
     --tamper=TAMPER     Use given script(s) for tampering injection data.
     --msf-path=MSF_P..  Set a local path where metasploit is installed.
 
@@ -255,7 +257,7 @@ This option ensures that you are using the most up-to-date exploit techniques an
 
 > [!NOTE]
 > - This option requires that commix was installed via `git clone` from the official repository. The update mechanism uses `Git` to fetch and apply the latest commits. 
-> - If you are running commix from a static release package (such as a `ZIP` archive), the `--update` option will not function properly, and you will need to manually download newer versions.
+> - If you are running commix from a static release package (such as a `ZIP` archive), the `--update` switch will not function properly, and you will need to manually download newer versions.
 
 ```bash
 python commix.py --update
@@ -283,6 +285,10 @@ This option allows you to load a previously saved session from a `.sqlite` file.
 > - Sessions are automatically saved in the `.output/` directory - unless a custom path is specified.
 > - Combine with `--output-dir` for streamlined session and result management.
 > - Use `--ignore-session` if you want to temporarily skip loading a session without deleting it.
+> - A resumed finding replays the payload that was stored, so the values that payload was built
+>   around - the document root, the temporary directory, the interpreter and the delay - are the
+>   stored ones. Passing a different `--web-root`, `--tmp-path`, `--interpreter` or `--time-sec`
+>   is reported rather than silently applied; `--flush-session` re-tests with the new values.
 
 ```bash
 python commix.py -s session_data.sqlite
@@ -334,7 +340,7 @@ This option records all raw HTTP traffic - including full request and response d
 It can be useful for:
 - Post-exploitation analysis
 - Bug bounty or vulnerability disclosure reports
-- Auditing and compliance logging
+- Keeping a record of what was sent and what came back
 - Reproducing exploitation steps during reviews or testing
 
 > [!NOTE]
@@ -396,6 +402,14 @@ python commix.py --url="http://www.target.com/vuln.php?addr=1" --skip-heuristics
 Option: `--codec=CODEC`
 
 This option forces commix to use a specific codec (i.e. character encoding) when sending HTTP requests. It is particularly useful when targeting applications that utilize non-standard or legacy encodings, ensuring payloads are correctly encoded and interpreted by the server.
+
+> [!NOTE]
+> - Without this option, commix reads a page in the character encoding that page declares for itself,
+>   so a target that answers in a legacy encoding is read correctly without being told to.
+> - A declared encoding is only a claim, and it is acted on only where being wrong about it costs
+>   nothing but the accented characters. A page claiming one of the wide encodings (e.g. `UTF-16`)
+>   while serving something else would be read as gibberish, so those are left alone.
+> - This option outranks whatever the page declares, for a target whose declaration is wrong.
 
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --codec="utf-8"
@@ -1313,19 +1327,60 @@ Option: `--technique=TECH`
 
 By default, commix tests all available command injection techniques to maximize the chances of detection. This option allows you to specify one or more particular injection techniques to use during the scan, tailoring the testing process to the target’s environment, defenses, or your preferred strategy. Selecting specific techniques can optimize scan speed and reduce noise when you have prior knowledge about the target’s behavior.
 
+The letters below name the technique - how execution is proven. What is being injected into is chosen separately: command injection by default, or code injection with [`--eval`](https://github.com/commixproject/commix/wiki/Usage#test-for-code-injection). The two combine, so `--eval --technique="r"` looks for code injection and proves it results-based.
+
+A technique is named for how its result comes back; what it reached is the injection type, reported alongside it and selectable on its own with [`--type`](https://github.com/commixproject/commix/wiki/Usage#select-injection-types-to-use-during-testing).
+
 **Τechniques:**
-- `(C)lassic`: This technique relies on `results-based` injection, where the output of injected commands is directly reflected in the server’s HTTP response. It is the most straightforward injection method, allowing immediate verification of successful command execution by analyzing the HTTP response content. For example, injecting `id` and observing the user and group information directly in the response body. This technique is highly effective when the vulnerable application does not sanitize or suppress command output in its responses.
-- `Dynamic Code (E)valuation`: This technique relies on `results-based` injection and targets vulnerable uses of `eval()` or similar dynamic code execution functions (e.g., `assert()`, `preg_replace()` with `/e` modifier in `PHP`). Injected payloads are directly evaluated and executed within the application’s runtime environment. Exploiting this requires that user input be passed unsafely to these functions, allowing for arbitrary code execution within the interpreter’s context. Because the code executes inline, this technique can sometimes bypass traditional output filtering or encoding mechanisms, increasing the potential impact of the injection.
+- `(R)esults-based`: The output of an injected command is reflected directly in the server’s HTTP response, and read back from it. It is reported as a `classic` injection type. It is the most straightforward injection method, allowing immediate verification of successful command execution by analyzing the HTTP response content. For example, injecting `id` and observing the user and group information directly in the response body. This technique is highly effective when the vulnerable application does not sanitize or suppress command output in its responses.
 - `(T)ime-based`: This technique does not rely on visible output; instead, it exploits blind injection by conditionally delaying the server's response. Payloads typically use commands (like `sleep` or `timeout`) to introduce measurable delays when specific conditions are met. By observing variations in response times, attackers can infer system behavior, evaluate boolean conditions, or extract data one bit at a time. Although inherently slower due to its indirect feedback mechanism, this approach is highly effective in restrictive environments where standard output channels are filtered, suppressed, or entirely unavailable.
-- `(F)ile-based`: This `semi-blind` injection technique writes the output of executed commands to a file on the server's filesystem, which is then read back to confirm successful execution. It requires either knowledge or educated guessing of a writable path on the server. When the file can be placed under the web server's document root, it is retrieved over HTTP. When this is not possible - due to file system restrictions, permission issues, or unknown writable locations - the payload falls back to a temporary directory (e.g., `/tmp`, `/var/tmp`, or `C:\Windows\Temp`) and the output is recovered through response delays instead. Both cases are reported as `File-based`; where the output file lives is a mechanism of the technique, not a technique of its own. This technique bridges the gap between blind and classic injections and is particularly useful when direct command output is suppressed but file I/O is allowed.
+- `(F)ile-based`: This `blind` injection technique writes the output of executed commands to a file on the server's filesystem, which is then read back to confirm successful execution. It requires either knowledge or educated guessing of a writable path on the server. When the file can be placed under the web server's document root, it is retrieved over HTTP. When this is not possible - due to file system restrictions, permission issues, or unknown writable locations - the payload falls back to a temporary directory (e.g., `/tmp`, `/var/tmp`, or `C:\Windows\Temp`) and the output is recovered through response delays instead. Both cases are reported as `File-based`; where the output file lives is a mechanism of the technique, not a technique of its own. It is particularly useful when direct command output is suppressed but file I/O is allowed.
 
 > [!NOTE]
-> - You can specify one or multiple techniques (e.g., `--technique="ct"`). 
+> - You can specify one or multiple techniques (e.g., `--technique="rt"`), with or without separating commas, in any case.
+> - `E` and `O` are not among them: code injection is asked for with `--eval` and the out-of-band channel with `--oob`, each of which combines with any technique.
+> - `C` named the first of them before it was renamed after how its result comes back, and is still read as `R`.
 > - Combining techniques allows for a more comprehensive and flexible injection testing strategy.
 > - For comprehensive details on each technique, including usage examples and requirements, refer to the [Techniques](https://github.com/commixproject/commix/wiki/Techniques) wiki.
 
 ```bash
-python commix.py --url="http://www.target.com/vuln.php?addr=1" --technique="ctf"
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --technique="rtf"
+```
+
+### Select injection type(s) to use during testing
+Option: `--type=TYPE`
+
+Where [`--technique`](https://github.com/commixproject/commix/wiki/Usage#select-techniques-to-use-during-testing) names how a result comes back, this option names what the result is - the injection type a finding is reported as - and runs every technique that reports it. It is the shorter way to ask for a whole class of technique when the distinction that matters is whether output is visible at all.
+
+**Τypes:**
+- `(C)lassic`: the injected command's output reaches the HTTP response, so it is read straight out of it. Reported as a `classic` injection type, and reached by the results-based technique alone.
+- `(B)lind`: no output reaches the response, so execution is proven by what the target does instead of by what it says - a delay, or a file written and read back. Reported as a `blind` injection type, and reached by the time-based and file-based techniques.
+
+> [!NOTE]
+> - You can specify one or both types (e.g., `--type="cb"`), with or without separating commas, in any case.
+> - This option and `--technique` cannot be used together - either name the techniques or name the type they report.
+> - `--type="c"` is the same as `--technique="r"`, and `--type="b"` the same as `--technique="tf"`.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --type="b"
+```
+
+### Test for code injection
+Option: `--eval[=LANG]`
+
+commix tests for command injection by default. This switch points the same techniques at code the application evaluates at runtime instead, through `eval()` or a function like it (e.g. `assert()`, or `preg_replace()` with the `/e` modifier in `PHP`). What is injected changes; how execution is proven does not, so this combines with [`--technique`](https://github.com/commixproject/commix/wiki/Usage#select-techniques-to-use-during-testing).
+
+Given on its own it covers every language that is supported - currently `php` and `python`. Naming one (e.g. `--eval="php"`) limits it to that language; short names are accepted, so `--eval="py"` and `--eval="python"` are the same, as they are for [`--interpreter`](https://github.com/commixproject/commix/wiki/Usage#use-an-alternative-interpreter-for-payloads).
+
+> [!NOTE]
+> - Every technique reaches the code injection sink, so `--eval` on its own tests all of them - results-based and blind code injection - and the out-of-band technique carries whichever sink it is given.
+> - Naming none probes each supported language in turn, stopping at the first that answers, because nothing the target says identifies which language is evaluating the string. Where the heuristic recognises one, the techniques that follow speak that one rather than searching again - so the cost of the sweep is paid once, in the heuristic, and not again per technique.
+> - When the heuristic test sees a parameter reaching such a function and this switch was not given, commix says so and asks whether to test for it; answering no carries on with the command injection tests.
+> - `--technique="e"` selected this before the switch existed; it is no longer accepted, and this switch replaces it.
+> - Some [tamper scripts](https://github.com/commixproject/commix/wiki/Usage#available-tamper-scripts) apply to an evaluation sink alone, rewriting the function a payload calls rather than the command it runs - `phphexname` and `phpconcat` for `PHP`, `pyhexname` for `Python`. They are skipped where the sink is a shell.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --eval
 ```
 
 ### Skip specified injection technique(s)
@@ -1357,11 +1412,19 @@ python commix.py --url="http://www.target.com/vuln.php?addr=1" --maxlen=500
 ### Set delay duration
 Option: `--time-sec=SECONDS`
 
-This option specifies the time delay used in timing delay injection payloads to measure response time differences (default is typically `5` seconds). It defines the duration the target server is instructed to pause, enabling accurate detection of timing delay vulnerabilities.
+This option specifies the time delay used in timing delay injection payloads to measure response time differences. It defines the duration the target server is instructed to pause, enabling accurate detection of timing delay vulnerabilities.
+
+> [!IMPORTANT]
+> The option applies **only to the time-related techniques** - time-based and tempfile-based -
+> because those are the two that infer the answer from how long the response takes.
+> It has no effect on the results-based, file-based or out-of-band techniques, which read the output
+> instead of timing it, so setting it while running only those changes nothing.
 
 > [!NOTE]
-> - The value is a starting point. It is raised to a minimum safe delay derived from the target's own measured response time, and auto-increased further if the responses turn out to be inconsistent.
+> - The default is `0`, which means the delay is derived from the target rather than fixed: it is raised to a minimum safe delay based on the target's own measured response time, and auto-increased further if the responses turn out to be inconsistent.
+> - A value you set is treated as a floor, not an override. If it is below the minimum safe delay, the safe delay is used instead and a `debug` line reports the value actually in force.
 > - Before the first timing comparison, a baseline of clean response times is sampled so that a delay is judged against the target's normal latency rather than a fixed threshold.
+> - The payloads count the delay in whole seconds, so a fractional value (e.g. `2.5`) is rounded and the value actually used is reported.
 
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --time-sec=5
@@ -1381,6 +1444,20 @@ Option: `--web-root=PATH`
 
 This option defines the web server's document root directory to assist with file write or upload operations. It helps commix accurately place files within the web-accessible directory structure during exploitation.
 
+> [!NOTE]
+> - Given nothing, commix starts from the document root the recognised web server keeps by default -
+>   `Apache`, `nginx`, `Microsoft-IIS`, `Tomcat`, `Jetty`, `Caddy`, `LiteSpeed`, `openresty` and
+>   `lighttpd` are each known by the one they use, on the operating system that was identified. Name
+>   this option where the target keeps its own somewhere else.
+> - A stored finding names the document root it was found with, and that path is written into the
+>   payload itself. Resuming it with a different `--web-root` therefore cannot honour the new one:
+>   commix says which root the stored finding uses and replays it with that, rather than leaving the
+>   value given now to look as though it were in use. Use `--flush-session` to test the new one.
+>   The same holds for [`--tmp-path`](https://github.com/commixproject/commix/wiki/Usage#set-web-server-temporary-directory-path-for-file-uploads),
+>   [`--interpreter`](https://github.com/commixproject/commix/wiki/Usage#use-an-alternative-interpreter-for-payloads)
+>   and [`--time-sec`](https://github.com/commixproject/commix/wiki/Usage#set-delay-duration),
+>   which a stored payload is built around in the same way.
+
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --web-root="/var/www/html"
 ```
@@ -1388,7 +1465,7 @@ python commix.py --url="http://www.target.com/vuln.php?addr=1" --web-root="/var/
 ### Use an alternative interpreter for payloads
 Option: `--interpreter=INTERPRETER`
 
-This option builds both detection and exploitation payloads with an alternative interpreter instead of native OS shell syntax. This is particularly useful when the default system shell is restricted or unavailable. Currently, commix supports `Python`. By leveraging the `Python` interpreter, which is commonly present on many systems, commix can bypass certain command execution limitations imposed by security controls or system configurations.
+This option builds both detection and exploitation payloads with an alternative interpreter instead of native OS shell syntax. This is particularly useful when the default system shell is restricted or unavailable. Currently, commix supports `Python`, named either way round - `--interpreter="py"` and `--interpreter="python"` are the same, as they are for [`--eval`](https://github.com/commixproject/commix/wiki/Usage#test-for-code-injection). By leveraging the `Python` interpreter, which is commonly present on many systems, commix can bypass certain command execution limitations imposed by security controls or system configurations.
 
 > [!NOTE]
 > - Before using this option, ensure that the target system has `Python` installed and accessible.
@@ -1428,7 +1505,7 @@ python commix.py --url="http://www.target.com/vuln.php?addr=1" --os-shell
 ### Force OS detection to Windows or Unix/Linux for tailored payloads
 Option: `--os=OS`
 
-This option manually sets the target's operating system to either `Windows` or `Unix` (case-insensitive). It overrides Commix’s automatic OS detection and tailors payloads, encodings, and command syntax based on the specified platform. Setting the correct OS improves payload accuracy, reliability, and effectiveness, especially in command execution and post-exploitation phases. 
+This option manually sets the target's operating system to either `Windows` or `Unix-like` (case-insensitive; `Unix` is accepted too). It overrides Commix’s automatic OS detection and tailors payloads, encodings, and command syntax based on the specified platform. Setting the correct OS improves payload accuracy, reliability, and effectiveness, especially in command execution and post-exploitation phases. 
 
 It can be useful when:
 - The automatic detection is inconclusive or fails due to limited response feedback.
@@ -1436,7 +1513,13 @@ It can be useful when:
 - You want to bypass detection entirely for faster or stealthier testing.
 
 > [!NOTE]
+> - Left unset, commix works the operating system out in order: what the target's own banner and
+>   headers name it as, then - where they name nothing - what its answer to a probe of each shell
+>   says, `POSIX` and `cmd.exe` both being tried rather than one being assumed. Only where neither
+>   answers is the question put to you, and answering "no" there is a fair answer: both shells are
+>   then carried through the run instead of one being guessed at.
 > - When unsure, run commix without this option first and review the detected OS - if misidentified, re-run with `--os` manually set to ensure correct payload behavior.
+> - Nothing overrules this value silently. Where a server banner or a heuristic points at the other operating system, commix says so and asks whether to carry on with the one you named or with the one it found; under `--batch` the one it found is kept.
 
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --os="Windows"
@@ -1603,7 +1686,9 @@ python commix.py --url="http://www.target.com/vuln.php?addr=1" --skip-empty
 ### Set max number of failed attempts
 Option: `--failed-tries=NUM`
 
-This option limits the number of consecutive failed timing delay tests. If the specified number of failures is reached, the test aborts early to avoid wasting time and resources on slow or unresponsive injection attempts.
+This option limits how many boundary combinations may fail to write the output file before the file-based technique stops trying the web server's document root and offers a temporary directory instead.
+
+Left unset, the limit is the number of combinations there are to try, capped at 50. A set of boundaries small enough to get through is therefore gone through in full first: the combination that answers is as likely to be the last of them as any other, and stopping one short of it makes a perfectly writable document root look unwritable.
 
 ```bash 
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --failed-tries=3
@@ -1644,31 +1729,67 @@ column below records those restrictions.
 
 | Script | Applies to | Description |
 |---|---|---|
-| `backslashes` | Unix-like, not eval | Adds back slashes (\) between the characters in a given payload. |
-| `backticks` | Unix-like, not `--interpreter` | Uses backticks (&#96;) instead of "$()" for command substitution in a given payload. |
+| `ansiquote` | ANSI-C quoting, not eval | Rewrites the command names and paths in a given payload as ANSI-C quoted hex ($'\x63\x61\x74'). |
+| `backslashes` | POSIX shell, not eval | Adds back slashes (\) between the characters in a given payload. |
+| `backticks` | POSIX shell, not `--interpreter` | Uses backticks (&#96;) instead of "$()" for command substitution in a given payload. |
 | `base64encode` | any | Base64-encodes all characters in a given payload. |
 | `caret` | **Windows** | Adds caret symbol (^) between the characters in a given payload. |
-| `dollaratsigns` | Unix-like, not eval | Adds dollar sign followed by an at-sign ($@) between the characters in a given payload. |
+| `cmd2loop` | POSIX shell, not eval | Wraps the payload's command in a single-iteration "for" loop, so it is reached through a shell keyword instead of a separator. |
+| `cmd2var` | POSIX shell | Splits the name of the user-supplied operating system command across unset shell variables. |
+| `cmd2wildcard` | POSIX shell | Replaces the paths in the user-supplied operating system command with wildcards (/[b]in/[c]at). |
+| `dollaratsigns` | POSIX shell, not eval | Adds dollar sign followed by an at-sign ($@) between the characters in a given payload. |
+| `dollarstars` | POSIX shell, not eval | Adds dollar sign followed by an asterisk ($*) between the characters in a given payload. |
 | `doublequotes` | not eval | Adds double quotes (") between the characters in a given payload. |
 | `hexencode` | any | Hex-encodes all characters in a given payload. |
 | `multiplespaces` | any | Adds multiple spaces around operating system commands in a given payload. |
-| `nested` | Unix-like, not eval | Adds double quotes (") around a given payload. |
-| `printf2echo` | Unix-like, not eval | Replaces the printf-based ASCII to Decimal `printf "%d" "'$char'"` with `echo -n $char | od -An -tuC | xargs`. |
-| `randomcase` | Unix-like | Replaces each character in a user-supplied OS command with a random case. |
-| `rev` | Unix-like | Reverses (characterwise) the user-supplied operating system commands in a given payload. |
-| `singlequotes` | Unix-like, not eval | Adds single quotes (') between the characters in a given payload. |
-| `slash2env` | Unix-like, not eval | Replaces slashes (/) with environment variable value "${PATH%%u*}". |
+| `nested` | POSIX shell, not eval | Adds double quotes (") around a given payload. |
+| `phpconcat` | PHP code injection only | Runs the command through a PHP function named in concatenated pieces ('she'.'ll_e'.'xec'). |
+| `phphexname` | PHP code injection only | Runs the command through a PHP function named in hex ("\x73\x68\x65\x6c\x6c\x5f\x65\x78\x65\x63"). |
+| `printf2echo` | POSIX shell, not eval | Replaces the printf-based ASCII to Decimal `printf "%d" "'$char'"` with `echo -n $char | od -An -tuC | xargs`. |
+| `pyhexname` | Python code injection only | Runs the command through a Python module and function named in hex ("\x6f\x73", "\x70\x6f\x70\x65\x6e"). |
+| `randomcase` | POSIX shell | Replaces each character in a user-supplied OS command with a random case. |
+| `rev` | POSIX shell | Reverses (characterwise) the user-supplied operating system commands in a given payload. |
+| `singlequotes` | POSIX shell, not eval | Adds single quotes (') between the characters in a given payload. |
+| `slash2env` | POSIX shell, not eval | Replaces slashes (/) with environment variable value "${PATH%%u*}". |
+| `sleep2ping` | POSIX shell, time-related only | Replaces "sleep" with the wait between "ping" packets in a given payload. |
 | `sleep2timeout` | time-related only | Replaces "sleep" with "timeout" command in a given payload. |
-| `sleep2usleep` | Unix-like, time-related only | Replaces "sleep" with "usleep" command in a given payload. |
+| `sleep2usleep` | POSIX shell, time-related only | Replaces "sleep" with "usleep" command in a given payload. |
+| `space2brace` | brace expansion | Replaces the space character (%20) with a brace expansion ({a,b}) in a given payload. |
 | `space2htab` | any | Replaces space character (%20) with horizontal tab (%09) in a given payload. |
-| `space2ifs` | Unix-like | Replaces space character (%20) with the internal field separator ($IFS) in a given payload. |
+| `space2ifs` | POSIX shell | Replaces space character (%20) with the internal field separator ($IFS) in a given payload. |
 | `space2plus` | any | Replaces space character (%20) with plus (+) in a given payload. |
 | `space2vtab` | **Windows** | Replaces space character (%20) with vertical tab (%0b) in a given payload. |
-| `uninitializedvariable` | Unix-like, not eval | Adds (randomly generated) uninitialized bash variables between the characters of each command in a given payload. |
+| `uninitializedvariable` | POSIX shell, not eval | Adds (randomly generated) uninitialized bash variables between the characters of each command in a given payload. |
 | `xforwardedfor` | any | Appends a fake HTTP header 'X-Forwarded-For' (and similar). |
 
-"not eval" means the script is skipped for the dynamic code evaluation technique; "time-related
-only" means it applies to the time-based and tempfile-based techniques alone.
+"POSIX shell" names what the script's syntax needs - `$IFS`, backticks, `printf` and the like - and
+is enforced by skipping the script on a Windows target; "not eval" means the script is skipped when
+testing for code injection (i.e. with `--eval`); "time-related only" means it applies to the
+time-based and tempfile-based techniques alone.
+
+"brace expansion" and "ANSI-C quoting" are each narrower than "POSIX shell": the target's shell has
+to expand `{a,b}` where a command is expected, or read `$'\x63'` back as the character it names.
+`bash` and `ksh` do both; a strict POSIX shell such as `dash` does neither, and a script needing one
+of them simply finds nothing rather than reporting a target wrongly.
+
+"PHP code injection only" and "Python code injection only" are the constraints that run the other
+way. Those scripts rewrite the language the target evaluates rather than the shell it reaches, so
+each applies only with its own `--eval` language and is skipped everywhere else - including against
+a target that answers as a command shell.
+
+`cmd2loop` decides what it can wrap from the payload in front of it rather than from the run it is
+part of. It leaves the heuristic checks alone, because those ask the same question over several
+separators at once so that whichever one the target honours answers it, and a loop would leave a
+single command where there were three alternatives; the cmd.exe shape of those checks is passed
+over on the same terms, recognised by what the payload carries instead of by an operating system
+that is still a guess. Everything else - a payload that chains its steps with the separator being
+tested - is wrapped whole, so the results-based, time-based, file-based and out-of-band techniques are
+all covered, and a payload ending in a comment keeps that comment last so it still swallows
+whatever the target's own command line carries after the injection point.
+
+Several scripts given together are applied in a fixed order, each one transforming what the last
+produced, so their effects combine rather than replacing one another. Each is applied once per
+payload, to that payload alone - nothing a script does to one carries over into the next.
 
 ### Show available tamper scripts
 Switch: `--list-tampers`

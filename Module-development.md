@@ -3,9 +3,9 @@ Commix supports a modular design, making it easy to extend its capabilities by a
 ## Modules versus techniques
 
 A **technique** is one of the ways commix proves and drives command execution through an injectable
-parameter - classic, dynamic code evaluation, time-based, file-based, tempfile-based. Techniques are
-selected with `--technique`/`--skip-technique` and are tested against every injection point commix
-finds.
+parameter - results-based, dynamic code evaluation, time-based, file-based, tempfile-based. They are
+selected with `--technique`/`--skip-technique`, or by the injection type they report with `--type`,
+and are tested against every injection point commix finds.
 
 A **module** is a self-contained check for a vulnerability class that does not fit that model,
 usually because the injection point is not a parameter at all. It gets its own switch, runs instead
