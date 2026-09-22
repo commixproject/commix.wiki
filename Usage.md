@@ -5,6 +5,7 @@ Usage: python commix.py [option(s)]
 
 Options:
   -h                    Show help and exit.
+  -hh                   Show advanced help message and exit.
 
   General:
     These options relate to general matters.
@@ -18,6 +19,8 @@ Options:
     --flush-session     Flush session files for current target.
     --ignore-session    Ignore results stored in session file.
     -t TRAFFIC_FILE     Log all HTTP traffic into a textual file.
+    --eta               Display for each output the estimated time of arrival.
+    --no-truncate       Disable console output truncation.
     --time-limit=TIM..  Run with a time limit in seconds (e.g. 3600).
     --batch             Never ask for user input, use the default behaviour.
     --skip-heuristics   Skip heuristic detection for code injection.
@@ -40,6 +43,8 @@ Options:
     --crawl=CRAWLDEPTH  Crawl the website starting from the target URL
                         (Default: 1).
     --crawl-exclude=..  Regexp to exclude pages from crawling (e.g. 'logout').
+    --second-url=SEC..  Resulting page URL searched for second-order response.
+    --second-req=SEC..  Load second-order HTTP request from file.
     --scope=SCOPE       Regexp to filter targets (e.g.
                         '(www)?\.target\.(com|net|org)').
     --forms             Parse and test forms on target URL (requires '--
@@ -67,6 +72,8 @@ Options:
     --proxy=PROXY       Use a proxy to connect to the target URL.
     --tor               Use the Tor network.
     --tor-port=TOR_P..  Set Tor proxy port (Default: 8118).
+    --tor-type=TOR_T..  Set Tor proxy type (HTTP (default), SOCKS4 or SOCKS5).
+    --check-tor         Check to see if Tor is used properly.
     --auth-url=AUTH_..  Login panel URL.
     --auth-data=AUTH..  Login parameters and data.
     --auth-type=AUTH..  HTTP authentication type (Basic, Digest, Bearer).
@@ -75,12 +82,32 @@ Options:
     --ignore-code=IG..  Ignore (problematic) HTTP error code(s) (e.g. 401).
     --force-ssl         Force usage of SSL/HTTPS.
     --chunked           Use HTTP chunked transfer encoded (POST) requests.
+    --proxy-file=PRO..  Load proxy list from a file.
+    --proxy-freq=PRO..  Requests between change of proxy from a given list.
+    --proxy-cred=PRO..  Proxy authentication credentials (name:password).
     --ignore-proxy      Ignore system default proxy settings.
     --ignore-redirects  Ignore redirection attempts.
+    --ignore-timeouts   Ignore connection timeouts.
+    --randomize=RAND..  Randomly change value for given parameter(s).
+    --retry-on=RETRY..  Retry request on regexp matching content (e.g.
+                        'drop').
+    --safe-url=SAFE_..  URL address to visit frequently during testing.
+    --safe-post=SAFE..  POST data to send to a safe URL.
+    --safe-req=SAFE_..  Load safe HTTP request from a file.
+    --safe-freq=SAFE..  Regular requests between visits to a safe URL.
+    --csrf-token=CSR..  Parameter used to hold anti-CSRF token.
+    --csrf-url=CSRF_..  URL address to visit for extraction of anti-CSRF
+                        token.
+    --csrf-method=CS..  HTTP method to use during anti-CSRF token page visit.
+    --csrf-data=CSRF..  POST data to send during anti-CSRF token page visit.
+    --csrf-retries=C..  Retries for anti-CSRF token retrieval (default 0).
+    --skip-urlencode    Skip URL encoding of payload data.
+    --skip-xmlencode    Skip safe encoding of payload data for SOAP/XML.
     --timeout=TIMEOUT   Seconds to wait before timeout connection (Default:
                         30).
     --retries=RETRIES   Retries when the connection timeouts (Default: 3).
     --delay=DELAY       Seconds to delay between each HTTP request.
+    --jitter=JITTER     Seconds of random variation added to '--delay'.
     --drop-set-cookie   Ignore Set-Cookie header from response.
 
   Enumeration:
@@ -124,6 +151,9 @@ Options:
 
     -p TEST_PARAMETER   Testable parameter(s).
     --skip=SKIP_PARA..  Skip testing for given parameter(s).
+    --param-exclude=..  Regexp to exclude parameters from testing (e.g.
+                        'ses').
+    --param-filter=P..  Select testable parameter(s) by place (e.g. 'POST').
     --suffix=SUFFIX     Injection payload suffix string.
     --prefix=PREFIX     Injection payload prefix string.
     --technique=TECH    Specify injection technique(s) to use.
@@ -162,6 +192,10 @@ Options:
     --skip-calc         Skip the mathematic calculation during the detection
                         phase.
     --skip-empty        Skip testing the parameter(s) with empty value(s).
+    --skip-static       Skip testing the parameter(s) that do not appear to be
+                        dynamic.
+    --text-only         Compare pages based only on their textual content.
+    --disable-stats     Disable the statistical model for detecting the delay.
     --failed-tries=F..  Set a number of failed injection tries, in file-based
                         technique.
     --smart             Perform thorough tests only if positive heuristic(s).
@@ -172,6 +206,7 @@ Options:
     --alert=ALERT       Run host OS command(s) when injection point is found.
     --no-logging        Disable logging to a file.
     --purge             Safely remove all content from commix data directory.
+    --unstable          Adjust options for unstable connections.
     --skip-waf          Skip heuristic detection of WAF/IPS protection.
     --offline           Work in offline mode.
     --wizard            Simple wizard interface for beginner users.
@@ -192,6 +227,15 @@ Display the general help message with usage syntax and a categorized list of all
 
 ```bash
 python commix.py -h
+```
+
+### Show advanced help message
+Switch: `-hh`
+
+This switch prints every option commix accepts, grouped as in the sections below. The `-h` switch prints only the options a first run is usually made of, so that the list stays readable; `-hh` is the one to reach for when looking for something specific.
+
+```bash
+python commix.py -hh
 ```
 
 ### Output verbosity
@@ -349,6 +393,28 @@ It can be useful for:
 
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" -t traffic_log.txt
+```
+
+### Display the estimated time of arrival
+Switch: `--eta`
+
+This switch shows a progress bar while the output of a command is being retrieved, along with how much of it is left and how long the rest is expected to take. It is meant for the time-related techniques, where the answer arrives one character at a time and a long retrieval otherwise gives no sign of how far along it is.
+
+> [!NOTE]
+> - The estimate is taken from how long the characters retrieved so far have taken, and is eased into rather than jumping, so a single slow character does not swing it.
+> - The bar is drawn only where there is a terminal to draw on. Output redirected to a file or a pipe is left clean.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --technique=t --eta
+```
+
+### Disable console output truncation
+Switch: `--no-truncate`
+
+By default, a long retrieved value is shortened on the console so that a single answer does not fill the screen; the full value is still written to the output files. This switch turns that shortening off and prints what was retrieved in full.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --file-read="/etc/passwd" --no-truncate
 ```
 
 ### Store run results to a JSON file
@@ -531,6 +597,28 @@ This option lets you exclude pages from crawling by specifying a regular express
 
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --crawl-exclude="logout"
+```
+
+### Read the result from a second-order page
+Option: `--second-url=URL`
+
+A target that stores what it is given and runs it somewhere else - a queue, a log viewer, an admin page - answers the injected request with nothing at all. This option names the page where the result shows up, so that the answer is looked for there instead of in the response to the payload.
+
+> [!NOTE]
+> - The page is fetched after every payload, so the run costs roughly twice the requests it otherwise would.
+> - Where the second-order page needs more than a plain `GET` - a method, headers or a body of its own - use `--second-req` instead.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --second-url="http://www.target.com/log.php"
+```
+
+### Load the second-order request from a file
+Option: `--second-req=FILE`
+
+This option does what `--second-url` does, for a second-order page that cannot be reached with a plain `GET`. The file holds a raw HTTP request - method, headers and body - of the kind a proxy writes out, and that request is the one sent to read the result.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --second-req="/tmp/second.txt"
 ```
 
 ### Filter targets by scope
@@ -805,6 +893,28 @@ This option allows you to override the default port used for Tor connections. It
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --tor --tor-port=9050
 ```
 
+### Set the Tor proxy type
+Option: `--tor-type=TYPE`
+
+This option says what kind of proxy the local Tor service is reached through: `HTTP`, `SOCKS4` or `SOCKS5`.
+
+> [!NOTE]
+> - Tor's own default is SOCKS5 on port 9050, which is what commix uses unless told otherwise.
+> - A type given here settles how `--tor-port` is understood, so the two are usually given together.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --tor --tor-type=SOCKS5
+```
+
+### Check that traffic goes through Tor
+Switch: `--check-tor`
+
+This switch asks a Tor-aware page whether the request arrived over the Tor network, and ends the run if it did not. Given without `--tor`, it answers the same question about whatever proxy is in use.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --tor --check-tor
+```
+
 ### Specify login page URL 
 Option: `--auth-url=AUTH_URL`
 
@@ -917,6 +1027,37 @@ Because the target puts the chunks back together before the application ever see
 python commix.py --url="http://www.target.com/vuln.php" --data="addr=1" --chunked
 ```
 
+### Load a proxy list from a file
+Option: `--proxy-file=FILE`
+
+This option reads a list of proxies, one per line, and sends the run's requests through them instead of through a single proxy. Each line takes the same form as `--proxy` accepts, credentials included.
+
+> [!NOTE]
+> - How often the proxy changes is set with `--proxy-freq`.
+> - A proxy that cannot be reached is dropped from the list for the rest of the run.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --proxy-file="/tmp/proxies.txt"
+```
+
+### Set how often the proxy changes
+Option: `--proxy-freq=NUM`
+
+This option sets how many requests are sent through one proxy from the list given with `--proxy-file` before the next one is used.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --proxy-file="/tmp/proxies.txt" --proxy-freq=10
+```
+
+### Set proxy authentication credentials
+Option: `--proxy-cred=NAME:PASSWORD`
+
+This option gives the credentials a proxy asks for, for a proxy named with `--proxy` that carries none of its own.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --proxy="http://127.0.0.1:8080" --proxy-cred="admin:password"
+```
+
 ### Ignore system proxy settings
 Switch: `--ignore-proxy`
 
@@ -937,6 +1078,146 @@ This option disables automatic following of HTTP redirects during the scanning p
 
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --ignore-redirects
+```
+
+### Ignore connection timeouts
+Switch: `--ignore-timeouts`
+
+A request that does not answer in time ordinarily counts against the run and, often enough, ends it. This switch skips such a request instead and carries on, which suits a target that answers slowly or unevenly rather than one that is unreachable.
+
+> [!NOTE]
+> - How many requests were dropped this way is said once, at the end of the run.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --ignore-timeouts
+```
+
+### Randomly change the value of given parameters
+Option: `--randomize=PARAMS`
+
+This option gives a fresh random value to the named parameters on every request, which is what a target expects of an identifier, a nonce or a counter it will not accept twice. The value keeps the shape of the one it replaces: a number stays a number of the same length, a word stays a word.
+
+> [!IMPORTANT]
+> - A randomized parameter is never itself tested, since a payload placed in it would be rewritten by the next request.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --randomize="req_id"
+```
+
+### Retry a request on matching content
+Option: `--retry-on=REGEXP`
+
+This option names what an unusable answer looks like, as a regular expression. A response matching it is not read as a result: the request is sent again, up to the number of retries the run allows.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --retry-on="try again later"
+```
+
+### Visit a safe URL during testing
+Option: `--safe-url=URL`
+
+A target that logs out, locks an account or expires a token after so many odd-looking requests sees an ordinary one in between them when this option is given. The URL named here is visited every so many requests, and nothing is read from it.
+
+> [!NOTE]
+> - How often it is visited is set with `--safe-freq`.
+> - Where the safe request needs a body, use `--safe-post`; where it needs more than that, `--safe-req`.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --safe-url="http://www.target.com/index.php" --safe-freq=5
+```
+
+### Send POST data to the safe URL
+Option: `--safe-post=DATA`
+
+This option gives the body sent to the URL named with `--safe-url`, for a page that keeps a session alive only when it is posted to.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --safe-url="http://www.target.com/login.php" --safe-post="user=admin&pass=admin" --safe-freq=5
+```
+
+### Load the safe request from a file
+Option: `--safe-req=FILE`
+
+This option does what `--safe-url` does, for a safe request that cannot be written as a URL and a body alone. The file holds a raw HTTP request of the kind a proxy writes out.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --safe-req="/tmp/safe.txt" --safe-freq=5
+```
+
+### Set how often the safe URL is visited
+Option: `--safe-freq=NUM`
+
+This option sets how many of the run's own requests are sent between visits to the safe URL.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --safe-url="http://www.target.com/index.php" --safe-freq=5
+```
+
+### Set the parameter holding the anti-CSRF token
+Option: `--csrf-token=PARAM`
+
+A target that checks an anti-CSRF token rejects every payload before it reaches a shell, and the rejection looks exactly like a parameter that is not injectable. This option names the parameter the token travels in: the token is fetched again before each request and written into the one about to be sent, wherever that parameter lives - the query string, the body, a header of its own, or the cookie.
+
+> [!NOTE]
+> - Where the option is not given, a parameter whose name looks like a token's is noticed and offered.
+> - The page the token is read from is the target itself unless `--csrf-url` says otherwise.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php" --data="addr=1&user_token=aaaa" --csrf-token="user_token"
+```
+
+### Set the page the anti-CSRF token is read from
+Option: `--csrf-url=URL`
+
+This option names the page visited to pick up a fresh anti-CSRF token, for a target that hands it out somewhere other than the page under test.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --csrf-token="user_token" --csrf-url="http://www.target.com/token.php"
+```
+
+### Set the method used for the anti-CSRF token page
+Option: `--csrf-method=METHOD`
+
+This option sets the HTTP method used when visiting the page named with `--csrf-url`, for a token that is handed out only in answer to something other than a `GET`.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --csrf-token="user_token" --csrf-url="http://www.target.com/token.php" --csrf-method=POST
+```
+
+### Set the data sent to the anti-CSRF token page
+Option: `--csrf-data=DATA`
+
+This option gives the body sent to the page named with `--csrf-url`, for a token handed out only when something is posted to it.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --csrf-token="user_token" --csrf-url="http://www.target.com/token.php" --csrf-method=POST --csrf-data="fetch=1"
+```
+
+### Set the retries for anti-CSRF token retrieval
+Option: `--csrf-retries=NUM`
+
+This option sets how many times the token page is asked again when no token can be found on it. The default is `0`, which asks once.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --csrf-token="user_token" --csrf-retries=3
+```
+
+### Skip URL encoding of payload data
+Switch: `--skip-urlencode`
+
+Payload data is percent-encoded before it is sent, so that the characters a shell needs survive the carrier they travel in. This switch sends it as it stands, which suits a target that reads the value without decoding it first.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --skip-urlencode
+```
+
+### Skip safe encoding of payload data for SOAP/XML
+Switch: `--skip-xmlencode`
+
+Payload data placed in a SOAP or XML body is encoded for the document, so that a character the payload needs does not end the element it sits in. This switch sends it as it stands, for a target that reads the body as text rather than as a document.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php" --data="<?xml version=\"1.0\"?><root><addr>1</addr></root>" --skip-xmlencode
 ```
 
 ### Set connection timeout
@@ -991,6 +1272,15 @@ A delay set here is the pace the scan starts at, not the only one it keeps to. W
 
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --delay=2 
+```
+
+### Add random variation to the delay between requests
+Option: `--jitter=SECONDS`
+
+This option adds a different fraction of a second to every delay set with `--delay`, so that the requests do not arrive at an even, machine-like pace.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --delay=1 --jitter=0.5
 ```
 
 ### Ignore `Set-Cookie` headers
@@ -1276,6 +1566,27 @@ This option allows you to exclude specific parameters from the scanning and test
 python commix.py --url="http://www.target.com/vuln.php?addr=1"  \
 --data="id=2&addr=1&test=3"  \
 --skip="test"
+```
+
+### Exclude parameters from testing by name
+Option: `--param-exclude=REGEXP`
+
+This option leaves alone every parameter whose name matches the regular expression given, which is how a session identifier, a signature or anything else a payload would only invalidate is kept out of the run.
+
+> [!NOTE]
+> - The expression is matched against the parameter's name and against the place it travels in, so either can be named.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --param-exclude="ses|token"
+```
+
+### Select testable parameters by place
+Option: `--param-filter=PLACE`
+
+This option tests only the parameters travelling in the places named - `GET`, `POST`, `COOKIE` or a header - and says nothing about the rest.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php" --data="addr=1" --param-filter="POST"
 ```
 
 ### Append custom string (to all injection payloads)
@@ -1659,13 +1970,17 @@ This option specifies the thoroughness level of the injection tests, ranging fro
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --level=3
 ```
 
-### Speed up scan by skipping calculation tests
+### Skip the mathematic calculation during the detection phase
 Switch: `--skip-calc`
 
-This option speeds up the scan by skipping tests that involve calculations. By avoiding complex payloads that require additional processing or response analysis, it reduces overall scan time and helps achieve quicker results.
+To confirm that a payload really executed, commix asks the target to work out a random sum and print the answer between two markers - an answer only something that evaluated the expression can produce. On a Unix-like target that arithmetic is written as `$((5020+8180))`, and a shell metacharacter followed by arithmetic expansion is a shape web application firewalls match on. Where that is what gets the request blocked, this switch replaces the sum with a marker the target has to run a command to echo back, so the proof still requires execution but the arithmetic notation never leaves your machine.
+
+It applies to the heuristic test, the results-based payloads, the code evaluation payloads, the false-positive re-check and the out-of-band proof.
 
 > [!NOTE]
-> - This option may not be relevant or effective against all targets and could potentially miss some injection vectors that rely on calculation-based payloads.
+> - This is a payload-shape option, not a speed one. The number of requests is unchanged.
+> - It cannot help where arithmetic is the technique itself rather than the proof: the time-based and tempfile-based payloads gate their delay on `sleep $((...))`, so a target that rejects arithmetic expansion outright is beyond the reach of those techniques whatever this switch is set to.
+> - `--tamper=backticks` is worth trying alongside it, since it moves command substitution from `$(...)` to backticks.
 
 ```bash 
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --skip-calc 
@@ -1681,6 +1996,37 @@ This option skips testing parameters that have empty values, which are generally
 
 ```bash 
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --skip-empty
+```
+
+### Skip parameters that do not appear to be dynamic
+Switch: `--skip-static`
+
+A parameter whose value never changes the page it is sent to is unlikely to reach anything that runs it. This switch leaves such parameters untested.
+
+> [!IMPORTANT]
+> - The verdict comes from comparing whole pages, so on a page that is mostly layout a parameter that does reach a shell can still read as static. Where that is a risk, give `--text-only` alongside, which compares the text and leaves the markup out of it.
+> - A parameter named with `-p` is tested whatever this switch concludes.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --skip-static --text-only
+```
+
+### Compare pages by their textual content
+Switch: `--text-only`
+
+This switch compares pages by the text they show, leaving out scripts, styles, comments and the tags around them. On a page that is mostly markup, what a command prints is a handful of characters against kilobytes of layout, and comparing the pages whole makes that difference too small to read.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --text-only
+```
+
+### Disable the statistical model for detecting the delay
+Switch: `--disable-stats`
+
+An answer that arrives late is ordinarily judged against a model of how long the target takes to answer when nothing is asked of it. This switch turns that model off, so that an answer is read against the delay the payload asked for and nothing else - and the requests that would have filled the model are not spent.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --technique=t --disable-stats
 ```
 
 ### Set max number of failed attempts
@@ -1825,6 +2171,15 @@ This option safely removes all data stored by commix in its data directory, incl
 
 ```bash  
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --purge
+```
+
+### Adjust options for unstable connections
+Switch: `--unstable`
+
+This switch doubles the delay, the retries and the timeout the run works with, which suits a target reached over a connection that drops or answers unevenly.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --unstable
 ```
 
 ### Skip heuristic WAF/IPS detection
