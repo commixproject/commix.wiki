@@ -167,8 +167,9 @@ When successfully exploited, dynamic code evaluation vulnerabilities can provide
 
 #### 3. Shellshock (Bash Injection) Module
 
-Unlike the techniques above, Shellshock is a **module**: it is reached through its own `--shellshock`
-switch rather than `--technique`, and it injects through HTTP headers instead of a parameter. It is
+Unlike the techniques above, Shellshock is a **module**: it is reached by naming it with
+`--module=shellshock` rather than through `--technique`, and it injects through HTTP headers
+instead of a parameter. It is
 described here because what it does with a confirmed injection point is results-based.
 
 The well-known **Shellshock** vulnerability ([CVE-2014-6271](https://nvd.nist.gov/vuln/detail/CVE-2014-6271)) affects the **Bash shell** used by many Unix-like systems.
