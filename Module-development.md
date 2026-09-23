@@ -8,9 +8,10 @@ selected with `--technique`/`--skip-technique`, or by the injection type they re
 and are tested against every injection point commix finds.
 
 A **module** is a self-contained check for a vulnerability class that does not fit that model,
-usually because the injection point is not a parameter at all. It gets its own switch, runs instead
-of the normal detection flow, and never goes through `--technique`. The bundled `--shellshock`
-module is the reference implementation: it injects through HTTP headers, not parameters.
+usually because the injection point is not a parameter at all. It is named with `--module`, runs
+instead of the normal detection flow, and never goes through `--technique`. The bundled
+`shellshock` module is the reference implementation: it injects through HTTP headers, not
+parameters.
 
 Out-of-band is deliberately *not* one of the `--technique` letters for this reason - it is the
 `--oob` switch, so that it can serve the modules too. A module can therefore offer OAST detection
@@ -53,8 +54,8 @@ does, rather than returning into the normal detection flow.
 
 ### Step 3: Register the module
 
-Open `src/core/modules/modules_handler.py` and add an entry to the `MODULES` registry. The key is
-the CLI switch name, and the value is the import path paired with the handler's name:
+Open `src/utils/settings.py` and add an entry to the `MODULES` registry. The key is the name
+`--module` takes, and the value is the import path paired with the handler's name:
 
 ```python
 MODULES = {
@@ -64,20 +65,12 @@ MODULES = {
 ```
 
 `load_modules()` walks this registry and runs the first module whose switch is set, so no import or
-call has to be hand-written into the loader.
+call has to be hand-written into the loader. The registry lives in `settings.py` so that the option
+parser can read it without importing the loader.
 
-### Step 4: Add the CLI switch
-
-Open `src/core/parse/cmdline.py` and add the switch to the `modules` option group. **The `dest` must match
-the `MODULES` key exactly** - that is how the loader tells whether the module was requested:
-
-```python
-modules.add_option("--new-module",
-                action="store_true",
-                dest="new_module",
-                default=False,
-                help="The 'new_module' injection module.")
-```
+That is the only registration step: `--module` accepts any key in the registry, turns the matching
+switch on, and reports a name that matches nothing before the target is contacted. Nothing has to
+be added to `cmdline.py`.
 
 ---
 
@@ -90,10 +83,10 @@ the `--os-shell` modes for free. The pieces most modules need:
 | What you need | Use |
 |---|---|
 | Sending requests | `src.core.requests.requests` |
-| Detection helpers, payload tails, OOB proof checks | `src.core.injections.controller.checks` |
+| Detection helpers, payload tails, OOB proof checks | `src.core.controller.checks` |
 | `--file-read`/`--file-write` support | `checks.run_file_access(execute_cmd, filename)` |
 | Offering the interactive shell | `checks.suggest_os_shell()` |
-| The `os_shell`/`reverse_tcp`/`bind_tcp` modes | `src.core.injections.controller.shell_options` |
+| The `os_shell`/`reverse_tcp`/`bind_tcp` modes | `src.core.controller.shell_options` |
 | Storing and resuming injection points | `src.utils.session_handler` |
 | Ending the run cleanly | `checks.quit(filename, url, hard_exit=False)` |
 
@@ -110,10 +103,11 @@ To add a new module to commix:
 
 1. Create `src/core/modules/<name>/` with an `__init__.py` and `<name>.py`.
 2. Define `<name>_handler(url, http_request_method, filename)` as the entry point.
-3. Register it in the `MODULES` dict in `src/core/modules/modules_handler.py`.
-4. Add a matching switch to the `modules` group in `src/core/parse/cmdline.py`, with `dest` equal to the
-   registry key.
-5. Reuse the shared helpers rather than reimplementing requests, file access or the shell modes.
+3. Register it in the `MODULES` dict in `src/utils/settings.py`, as the import path paired with the
+   handler's name.
+4. Reuse the shared helpers rather than reimplementing requests, file access or the shell modes.
+
+Nothing is added to `src/core/parse/cmdline.py`: `--module` takes any key in the registry.
 
 Read [`shellshock.py`](https://github.com/commixproject/commix/blob/master/src/core/modules/shellshock/shellshock.py)
 as the worked reference - it covers header-based injection, session resume, OAST detection and
