@@ -36,11 +36,9 @@ Each example includes:
 - The vulnerable target endpoint or parameter.
 - The exact command used to exploit the vulnerability.
 
-Every run that finds something ends the same way: the injection point(s), and then what the target
-was worked out to be - the shell that ran the payload, the technology the response headers named,
-and the operating system. All three were settled by requests the detection had to send anyway, so
-none of it costs a request, and a line whose answer was never learned is left out rather than
-guessed at:
+Every run that finds something ends the same way: the injection point(s), followed by what could be determined about the target environment — such as the command shell, web application technology, and operating system.
+
+This information is gathered as part of the detection process rather than through separate enumeration. When a value cannot be determined, it is omitted rather than guessed at:
 
 ```text
 [08:32:49] [info] Fetching the target environment.
@@ -48,8 +46,7 @@ web application technology: 'Apache 2.4.7, PHP 5.5.9'
 command shell: 'POSIX'
 ```
 
-Nothing is enumerated on its own: `--current-user`, `--hostname`, `--sys-info` and the rest run
-only when they are asked for.
+Nothing else is enumerated automatically: `--current-user`, `--hostname`, `--sys-info` and the rest run only when explicitly requested.
 
 ---
 
