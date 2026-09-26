@@ -19,6 +19,7 @@ Options:
     --flush-session     Flush session files for current target.
     --ignore-session    Ignore results stored in session file.
     -t TRAFFIC_FILE     Log all HTTP traffic into a textual file.
+    --har=HAR           Log all HTTP traffic into a HAR file.
     --eta               Display for each output the estimated time of arrival.
     --no-truncate       Disable console output truncation.
     --time-limit=TIM..  Run with a time limit in seconds (e.g. 3600).
@@ -30,6 +31,11 @@ Options:
     --check-internet    Check internet connection before assessing the target.
     --answers=ANSWERS   Set predefined answers (e.g. 'quit=N,follow=N').
     --abort-on-empty    Abort data retrieval on empty results.
+    --parse-errors      Parse and display shell/interpreter errors from
+                        responses.
+    -c CONFIG_FILE      Load options from a configuration INI file.
+    --save=SAVE_CONFIG  Save options to a configuration INI file.
+    --results-file=R..  Store findings of every target to a CSV file.
     --report-json=RE..  Store run results to a JSON file.
 
   Target:
@@ -91,6 +97,8 @@ Options:
     --randomize=RAND..  Randomly change value for given parameter(s).
     --retry-on=RETRY..  Retry request on regexp matching content (e.g.
                         'drop').
+    --preprocess=PRE..  Use given script(s) for preprocessing (request).
+    --postprocess=PO..  Use given script(s) for postprocessing (response).
     --safe-url=SAFE_..  URL address to visit frequently during testing.
     --safe-post=SAFE..  POST data to send to a safe URL.
     --safe-req=SAFE_..  Load safe HTTP request from a file.
@@ -101,6 +109,8 @@ Options:
     --csrf-method=CS..  HTTP method to use during anti-CSRF token page visit.
     --csrf-data=CSRF..  POST data to send during anti-CSRF token page visit.
     --csrf-retries=C..  Retries for anti-CSRF token retrieval (default 0).
+    --param-encoding..  Encoding a parameter's value is carried in (e.g.
+                        'addr=base64').
     --skip-urlencode    Skip URL encoding of payload data.
     --skip-xmlencode    Skip safe encoding of payload data for SOAP/XML.
     --timeout=TIMEOUT   Seconds to wait before timeout connection (Default:
@@ -135,7 +145,7 @@ Options:
     These options can be used increase the detection and/or injection
     capabilities.
 
-    --shellshock        The 'shellshock' injection module.
+    --module=MODULE     Use a specific injection module.
 
   Optimization:
     These options can be used to optimize the performance.
@@ -160,6 +170,8 @@ Options:
     --type=TYPE         Specify injection type(s) to use.
     --eval=LANG         Test for code injection (e.g. 'php').
     --skip-technique..  Specify injection technique(s) to skip.
+    --test-filter=TE..  Test only the given payload boundaries (e.g. ';').
+    --test-skip=TEST..  Skip the given payload boundaries (e.g. '%0a').
     --oob               Use an out-of-band (OAST) channel over HTTP(S).
     --oob-server=OOB..  Self-hosted interactsh server to use.
     --oob-token=OOB_..  Auth token for the out-of-band server.
@@ -182,6 +194,7 @@ Options:
     --os-shell          Prompt for a command shell.
     --os=OS             Force back-end operating system (e.g. 'Windows' or
                         'Unix-like').
+    --proof             Prove exploitation of the detected injection point(s).
     --tamper=TAMPER     Use given script(s) for tampering injection data.
     --msf-path=MSF_P..  Set a local path where metasploit is installed.
 
@@ -205,6 +218,7 @@ Options:
     --list-tampers      Display list of available tamper scripts.
     --alert=ALERT       Run host OS command(s) when injection point is found.
     --no-logging        Disable logging to a file.
+    --cleanup           Clean up the target from files commix left on it.
     --purge             Safely remove all content from commix data directory.
     --unstable          Adjust options for unstable connections.
     --skip-waf          Skip heuristic detection of WAF/IPS protection.
@@ -323,7 +337,7 @@ python commix.py --url="http://www.target.com/vuln.php?addr=1" --output-dir="/tm
 ### Resume from stored session data
 Option: `-s SESSION_FILE`
 
-This option allows you to load a previously saved session from a `.sqlite` file. Commix creates and maintains persistent session files for each scan, storing valuable information such as detected injection points, tested parameters, and scan progress. By specifying this option, you can resume a scan exactly where it left off - saving time, avoiding redundant testing, and enabling deeper follow-up analysis. This is particularly useful when working on long assessments or revisiting targets at a later stage. You may also provide a custom file path if you're organizing session data for multiple targets in a central location.
+This option allows you to load a previously saved session from a `.sqlite` file. Commix creates and maintains persistent session files for each scan, storing valuable information such as detected injection points, tested parameters, scan progress, and what was worked out about the target itself - its operating system and hardware platform - so a resumed scan does not ask the target again. By specifying this option, you can resume a scan exactly where it left off - saving time, avoiding redundant testing, and enabling deeper follow-up analysis. This is particularly useful when working on long assessments or revisiting targets at a later stage. You may also provide a custom file path if you're organizing session data for multiple targets in a central location.
 
 > [!NOTE]
 > - Sessions are automatically saved in the `.output/` directory - unless a custom path is specified.
@@ -395,6 +409,22 @@ It can be useful for:
 python commix.py --url="http://www.target.com/vuln.php?addr=1" -t traffic_log.txt
 ```
 
+### Log all HTTP traffic into a HAR file
+Option: `--har=HAR`
+
+This option records the same traffic as `-t`, in the HTTP Archive format that proxies, browsers and request runners already read. Where the textual log is written to be read by a person, one exchange after another, this one is written as data: each request commix sent, with its method, URL, headers, body and query, paired with the status, headers, body and timing of the answer it was given.
+
+That makes a run's traffic something the rest of the toolchain can act on rather than transcribe. A HAR file can be imported into an intercepting proxy to replay or edit a request, opened in a browser's network panel, diffed against an earlier run, or filtered with any of the tools that already speak the format - so confirming a finding, or handing one over, does not mean reconstructing the request by hand.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --har=traffic.har
+```
+
+> [!NOTE]
+> - The file is written when the run ends, and it holds the payloads that were sent - store it as securely as the textual log.
+> - A response body that is not text (an image, or a page in another encoding) is stored base64-encoded, so that what the target returned can still be reproduced from the file.
+> - The two headers the HTTP client fills in for itself, `Host` and `Content-Length`, are recorded with the request even though commix does not set them, because a replay needs them.
+
 ### Display the estimated time of arrival
 Switch: `--eta`
 
@@ -427,6 +457,27 @@ Every identified injection point also carries a `curl` command that reproduces i
 
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --report-json=results.json
+```
+
+### Store findings of every target to a CSV file
+Option: `--results-file=RESULTS_FILE`
+
+This option keeps one line per injection point found, in a CSV file that every target tested in a run is appended to: the target URL, the place and the parameter the point was found at, the techniques that answered through it, and what kind of injection each was. Where `--report-json` describes one run in full, this describes many runs in one column layout - which target, where, and how.
+
+A run working through several targets - a list given with `-m`, a crawl, a page of forms, a sitemap, a request log holding more than one request - is given the file whether or not this option names one, since the answer such a run is started for is exactly which of its entries were vulnerable. Left unnamed, it is called after the time the run started and written beside the run's other output. A single target has a log of its own and is not given one.
+
+A row stands for a parameter rather than for a finding, so a parameter reached by more than one technique is one line with the technique letters together, the same letters `--technique` uses. A finding made by a module has no such letter, since a module is not one of the techniques that option chooses between, and is named in words instead.
+
+The file is added to rather than replaced, so the same file can collect the results of several runs - a list of targets today and another tomorrow end up in one sheet, ready to be sorted, filtered or handed over.
+
+```bash
+python commix.py -m targets.txt --results-file=findings.csv --batch
+```
+
+```
+Target URL,Place,Parameter,Technique(s),Note(s)
+http://www.target.com/vuln.php?addr=1,GET,addr,RT,Blind command injection; Classic command injection
+http://www.target.com/blind.php?addr=1,GET,addr,T,Blind command injection
 ```
 
 ### Set time limit for the scan to complete
@@ -517,6 +568,43 @@ This option stops retrieving an execution output as soon as it turns out to be e
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --abort-on-empty
 ```
 
+### Parse shell and interpreter errors from the response
+Switch: `--parse-errors`
+
+A target that hands the value to a shell, or evaluates it as code, and then shows what came back will sometimes show what the shell or the interpreter thought of it: `sh: 1: whoami;: not found`, a syntax error naming the token it stopped at, `'whoami' is not recognized as an internal or external command`, or the `Parse error` PHP printed instead of running anything. This switch reads those out of each response and prints them as they are seen, each distinct message once rather than once per request.
+
+What makes them worth reading is not the text but what it proves. Neither a shell nor an interpreter complains about something it was never given, so a page saying any of this has taken what it was sent and failed to make sense of it - which is a different answer from a parameter that never reached either, and the two are otherwise indistinguishable from the outside. A run that ends without a finding says so on its own where errors like these were seen, whether or not this switch was given; the switch is what shows their wording, which is usually enough to say which separator or quoting the payload needed.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --parse-errors
+```
+
+### Save options to a configuration INI file
+Option: `--save=SAVE_CONFIG`
+
+This option writes the options the run was given to an INI file, grouped into the same sections the help lists them under. With 150-odd options to choose from, the set that suits a particular target, engagement or pipeline is worth keeping rather than reassembling on the command line each time.
+
+The file is written once the command line has been checked over, so a profile is never made out of one that would not have run.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --level=3 --technique=RT --random-agent --save=profile.ini
+```
+
+### Load options from a configuration INI file
+Option: `-c CONFIG_FILE`
+
+This option reads back a file written by `--save` and runs with what it holds. Anything also given on the command line wins over the file, which is what lets a profile stand for the settled part of a run while the target, or whatever else is being varied, is still given directly.
+
+```bash
+python commix.py -c profile.ini --url="http://www.target.com/other.php?addr=1"
+```
+
+> [!NOTE]
+> - The file is an ordinary INI file and can be written or edited by hand; an option name it carries that this version does not have is reported and ignored, rather than ending the run.
+> - A value that is merely the option's own default carries nothing, so editing a profile down to the few lines that matter is enough.
+
+> **Note**: Most applications never show them. A command run through `exec()` or `shell_exec()` gives back what it printed on standard output, while the shell's diagnostics go to the server's error log - so these messages reach the page only where the application redirects them into its output, or where the language itself reports the failure.
+
 ---
 
 # Target options
@@ -565,6 +653,15 @@ This option makes commix scan each URL sequentially, making it ideal for bulk te
 ```bash
 python commix.py -m targets.txt
 ```
+
+> [!NOTE]
+> Where a run has more than one target to get through - a list given here, a crawl, a page of forms, a sitemap, or a request log holding several requests - each injection point found is reported and then asked about before anything is done with it:
+>
+> ```
+> Do you want to exploit this injection point? [Y/n]
+> ```
+>
+> Answering no leaves the finding recorded - in the log, in the CSV that such a run keeps, and in a `--report-json` report - and moves on to the next target without opening a shell, running `--os-cmd` or enumerating anything. It is asked only where there is another target waiting; a run pointed at one target does not stop to ask about it.
 
 ### Load HTTP request from a file
 Option: `-r REQUESTFILE`
@@ -771,6 +868,24 @@ This option lets you specify a custom delimiter character to split multiple para
 
 ```bash
 python commix.py --url="http://www.target.com/vuln.php" --data="addr=foobar;id=1" --param-del=";"
+```
+
+### Set the encoding a parameter's value is carried in
+Option: `--param-encoding=ENCODING`
+
+Some applications carry a parameter's value written in something rather than as it stands - Base64 in an identifier, hex in a token - and decode it before the value reaches whatever runs it. This option says so, naming the encoding for the parameters that use one, or one encoding for every parameter tested. The value is read back as what it stands for, the payload goes into that, and the whole value is written out again the way it arrived - alphabet, padding and all - so what the target receives is a value it recognises.
+
+> [!NOTE]
+> - The encodings are `base64`, `base64-safe` (the URL and filename alphabet of RFC 4648, written without padding) and `hex`.
+> - Where nothing is named, a value that is written in one of these is recognised on its own and you are asked whether to keep it that way.
+> - A value that does not decode as the named encoding ends the run rather than being sent as something the target cannot read.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=MTI3LjAuMC4x" --param-encoding="addr=base64"
+```
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=3132372e302e302e31" --param-encoding=hex
 ```
 
 ### Set custom `Cookie` header values
@@ -1113,6 +1228,52 @@ This option names what an unusable answer looks like, as a regular expression. A
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --retry-on="try again later"
 ```
 
+### Process the request on its way out, and the response on its way back
+Options: `--preprocess=SCRIPT`, `--postprocess=SCRIPT`
+
+A tamper script is handed the payload and hands one back, which is the right shape for what is done *to* a payload and the wrong one for everything done *around* it. These two options cover the rest: `--preprocess` is given the whole request before it is sent, and `--postprocess` is given the whole answer before anything reads it.
+
+Each option takes one or more `.py` files, by comma. A preprocess script defines `preprocess(req)` and is handed the request object itself - so it can change the URL, the body and the headers together. A postprocess script defines `postprocess(page, headers, code)` and returns the three of them.
+
+**`--preprocess` — signing, checksums, envelopes on the way out.** The script runs last, after everything commix does to the request, so what it is handed is the request as commix would otherwise have sent it - which is what makes signing it again possible:
+
+```python
+import hashlib
+
+def preprocess(req):
+    body = req.data or b""
+    req.add_unredirected_header("X-Body-Sha256", hashlib.sha256(body).hexdigest())
+```
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php" --data="addr=1" --preprocess=sign.py
+```
+
+**`--postprocess` — unwrapping what the answer arrives in.** The script runs before anything reads the response, and what it returns is what the whole run works from: the page every check compares, and the body every part of commix reads. So an answer unwrapped here is unwrapped for detection and for the extracted output alike, not merely where it is printed.
+
+That matters when the wrapper is what hides the result. A target that returns its command output base64-encoded inside a JSON envelope is reported as not injectable, because commix cannot find anything of its own in that. Decoded first, the same target is found:
+
+```python
+import base64, json
+
+def postprocess(page, headers, code):
+    try:
+        wrapped = json.loads(page)
+        return base64.b64decode(wrapped["b64"]).decode("utf-8", "replace"), headers, code
+    except Exception:
+        return page, headers, code
+```
+
+```bash
+python commix.py --url="http://www.target.com/api?addr=1" --postprocess=unwrap.py
+```
+
+> [!NOTE]
+> - The scripts are read and checked before the first target is touched, so one that does not exist, is not a `.py` file, or does not define the function it has to, is reported straight away rather than mid-run.
+> - A script that raises is reported by name along with what it raised, rather than as a traceback.
+> - `headers` may be returned as a plain dictionary; it is turned back into headers for whatever reads them afterwards. A `page` returned as bytes is decoded.
+> - These run for every request the run makes, including the ones sent before any payload - so a script has to cope with an ordinary response as well as an injected one.
+
 ### Visit a safe URL during testing
 Option: `--safe-url=URL`
 
@@ -1451,11 +1612,14 @@ python commix.py --url="http://www.target.com/vuln.php?addr=1"   \
 
 A **module** is a self-contained check for a vulnerability class that does not fit the normal
 parameter-injection model - usually because the injection point is not a parameter at all. A module
-has its own switch, runs in place of the standard detection flow, and is not selectable through
-`--technique`. See [Module development](Module-development) for the anatomy of one.
+is named with `--module`, runs in place of the standard detection flow, and is not selectable
+through `--technique`. See [Module development](Module-development) for the anatomy of one.
 
-### Activate `Shellshock` injection module
-Switch: `--shellshock`
+### Activate the `shellshock` injection module
+Option: `--module=MODULE`
+
+The option takes the name of a registered module - `shellshock` is the one commix ships with. A
+name that matches no module is reported before the target is contacted.
 
 This option enables Shellshock ([`CVE-2014-6271`](https://nvd.nist.gov/vuln/detail/CVE-2014-6271) and related CVEs) testing module to identify vulnerabilities in `CGI` scripts that rely on the `Bash` shell. The Shellshock bug allows attackers to achieve unauthenticated remote code execution by injecting malicious payloads into specially crafted environment variables - commonly set via HTTP headers such as `User-Agent`, `Referer`, `Cookie`, or custom headers. When Bash processes these variables, it may incorrectly evaluate appended function definitions followed by arbitrary commands. This flaw is particularly critical in web server environments that expose `Bash` through `CGI` interfaces, enabling attackers to execute system-level commands remotely. Successful exploitation can result in full system compromise, data exfiltration, privilege escalation, or lateral movement across the network.
 
@@ -1478,13 +1642,13 @@ This option enables Shellshock ([`CVE-2014-6271`](https://nvd.nist.gov/vuln/deta
 > - Want to build your own module like this? Check out the [Module Development Guide](https://github.com/commixproject/commix/wiki/Module-development) for a full walkthrough on writing and integrating custom commix modules.
 
 ```bash
-python commix.py --url="http://www.target.com/cgi-bin/status/" --shellshock 
+python commix.py --url="http://www.target.com/cgi-bin/status/" --module=shellshock
 ```
 
 Proving execution out-of-band, where the CGI response carries nothing back:
 
 ```bash
-python commix.py --url="http://www.target.com/cgi-bin/status/" --shellshock --oob
+python commix.py --url="http://www.target.com/cgi-bin/status/" --module=shellshock --oob
 ```
 
 ---
@@ -1688,7 +1852,7 @@ Given on its own it covers every language that is supported - currently `php` an
 > - Naming none probes each supported language in turn, stopping at the first that answers, because nothing the target says identifies which language is evaluating the string. Where the heuristic recognises one, the techniques that follow speak that one rather than searching again - so the cost of the sweep is paid once, in the heuristic, and not again per technique.
 > - When the heuristic test sees a parameter reaching such a function and this switch was not given, commix says so and asks whether to test for it; answering no carries on with the command injection tests.
 > - `--technique="e"` selected this before the switch existed; it is no longer accepted, and this switch replaces it.
-> - Some [tamper scripts](https://github.com/commixproject/commix/wiki/Usage#available-tamper-scripts) apply to an evaluation sink alone, rewriting the function a payload calls rather than the command it runs - `phphexname` and `phpconcat` for `PHP`, `pyhexname` for `Python`. They are skipped where the sink is a shell.
+> - Some [tamper scripts](https://github.com/commixproject/commix/wiki/Usage#available-tamper-scripts) apply to an evaluation sink alone, rewriting the function a payload calls rather than the command it runs - `phphexname`, `phpconcat` and `phpserverheaders` for `PHP`, `pyhexname` for `Python`. They are skipped where the sink is a shell.
 
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --eval
@@ -1705,6 +1869,48 @@ This option allows you to exclude specific command injection techniques from the
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --skip-technique="tf"
 ```
+
+### Select or skip the boundaries a technique is tried with
+Options: `--test-filter=TEST_FILTER`, `--test-skip=TEST_SKIP`
+
+A technique does not send one payload. It sends the same payload wrapped in every **boundary** it has - and a boundary is a combination of four things: a command separator (`;`, `&`, `&&`, `|`, `||`, a newline, a carriage return), a prefix placed before it to close whatever the value sits inside (nothing, a separator, `'`, `"`), a suffix placed after it, and the whitespace character between them. Every one of those combinations is a separate request. These two options decide which of them are sent.
+
+This sits one level below `--technique`. That option, with `--skip-technique`, decides which techniques run; these decide what each running technique actually puts on the wire. The two are kept apart: naming a technique here is refused and points at the option for it, rather than quietly repeating or contradicting it.
+
+- `--test-filter` sends only the boundaries that match what it is given, and nothing else.
+- `--test-skip` sends everything except the boundaries that match.
+
+**What a value is matched against.** For each boundary, commix builds a line out of the boundary's own characters - prefix, separator and suffix run together - and its whitespace character, each also in percent-encoded form. The value is searched for in that line, ignoring case:
+
+| Value | Matches |
+|---|---|
+| `";"` | every boundary whose prefix, separator or suffix is a semicolon |
+| `"&&"` | the `&&` boundaries, but not the single `&` ones |
+| `"&"` | both the `&` and the `&&` boundaries, since one contains the other |
+| `"%0a"` | the newline boundaries, matched through their encoded form |
+| `"'"` | every boundary that closes a single-quoted value (level 3 only) |
+
+Several values are given by comma, the way every other list of values is - a boundary matching any one of them counts as matched:
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --test-filter=";"
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --test-skip="%0a"
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --test-skip=";,&,%0a"
+```
+
+To narrow both at once, use each option for what it is for:
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --technique="t" --test-filter="|"
+```
+
+**When this is worth reaching for.** Where the shape of a request is constrained by something other than the target: a proxy in front of the application that rejects a newline, a value that ends up somewhere a semicolon cannot travel, or a boundary already known to work that is worth going straight back to. It also cuts the number of requests a run spends, which matters against a target being tested gently.
+
+> [!NOTE]
+> - Each value is read as a regular expression where it is one, and as the plain characters it is made of where it is not. `--test-filter="|"` therefore selects the pipe boundaries rather than matching everything, and `--test-skip="$("` is the substitution boundary rather than an error.
+> - Two of the separators are a newline and a carriage return, which cannot be typed on a command line as themselves. They are matched through their encoded form, so `--test-skip="%0a"` is what drops the newline one.
+> - Which boundaries exist at all is decided by `--level`: the quote prefixes and suffixes only come into play at level 3. Filtering for one the current level does not have simply leaves nothing to send.
+> - A run that finds nothing while one of these is in force says so, because a boundary that was never sent cannot have been answered.
 
 ### Set maximum output length
 Option: `--maxlen=MAXLEN`
@@ -1831,6 +2037,45 @@ It can be useful when:
 >   then carried through the run instead of one being guessed at.
 > - When unsure, run commix without this option first and review the detected OS - if misidentified, re-run with `--os` manually set to ensure correct payload behavior.
 > - Nothing overrules this value silently. Where a server banner or a heuristic points at the other operating system, commix says so and asks whether to carry on with the one you named or with the one it found; under `--batch` the one it found is kept.
+
+### Prove exploitation of the injection point(s) found
+Switch: `--proof`
+
+A run reports an injection point because a payload behaved the way an injectable parameter would. This switch asks the question again, separately, and writes down the answer: after everything else has finished, each point found is put through an experiment of its own, and the outcome is printed and saved to `proof.txt` beside the run's other output.
+
+The experiment is a value the target cannot have known in advance - two seven-digit numbers drawn at random after the scan started - which the target is asked to add together. A number that large is in no page, no cache and no reflection, so only something that executed could return it. How it is asked depends on what the technique can carry back:
+
+- A technique that returns output is asked for the sum directly and must return it.
+- A technique that answers through a delay cannot return anything, so it is asked twice: whether the sum equals the right answer, and whether it equals one more than the right answer. Only a target that is working the sum out answers slowly to the first and quickly to the second.
+
+Each entry records the challenge, what was sent, what came back, what the unmodified page contains (so an answer that was simply on the page anyway is caught), the requests and time spent, and a verdict:
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --proof
+```
+
+```
+commix proved exploitation of the following injection point(s):
+---
+Target:              http://www.target.com/vuln.php?addr=1
+Back-end:            Unix-like
+Verified:            2026-09-21 16:44:05
+
+Parameter:           addr (GET)
+Technique:           results-based
+Challenge:           the target must work out 5170827 + 7879099 = 13049926, drawn at random after the scan started
+                     (the product is in no page, cache or reflection - only something that executes could return it)
+                     sent:      echo MVBTAS$((5170827+7879099))MVBTAS
+                     answered:  MVBTAS13049926MVBTAS
+                     spent:     0.03s
+Control:             the unmodified page does not contain the answer: confirmed
+Verdict:             PROVEN - the target executed what was sent and returned the result
+---
+```
+
+> [!NOTE]
+> - A point that cannot be proved is reported as `NOT PROVEN` rather than dropped - the finding stands, but it is not evidence on its own. Where a WAF/IPS was met, that is said too, since a blocked output channel looks the same as no execution.
+> - This is written to be handed to somebody who was not there: it names the target, the parameter, the back-end, the time, and what makes the answer impossible to fake.
 
 ```bash
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --os="Windows"
@@ -2078,7 +2323,6 @@ column below records those restrictions.
 | `ansiquote` | ANSI-C quoting, not eval | Rewrites the command names and paths in a given payload as ANSI-C quoted hex ($'\x63\x61\x74'). |
 | `backslashes` | POSIX shell, not eval | Adds back slashes (\) between the characters in a given payload. |
 | `backticks` | POSIX shell, not `--interpreter` | Uses backticks (&#96;) instead of "$()" for command substitution in a given payload. |
-| `base64encode` | any | Base64-encodes all characters in a given payload. |
 | `caret` | **Windows** | Adds caret symbol (^) between the characters in a given payload. |
 | `cmd2loop` | POSIX shell, not eval | Wraps the payload's command in a single-iteration "for" loop, so it is reached through a shell keyword instead of a separator. |
 | `cmd2var` | POSIX shell | Splits the name of the user-supplied operating system command across unset shell variables. |
@@ -2086,11 +2330,11 @@ column below records those restrictions.
 | `dollaratsigns` | POSIX shell, not eval | Adds dollar sign followed by an at-sign ($@) between the characters in a given payload. |
 | `dollarstars` | POSIX shell, not eval | Adds dollar sign followed by an asterisk ($*) between the characters in a given payload. |
 | `doublequotes` | not eval | Adds double quotes (") between the characters in a given payload. |
-| `hexencode` | any | Hex-encodes all characters in a given payload. |
 | `multiplespaces` | any | Adds multiple spaces around operating system commands in a given payload. |
 | `nested` | POSIX shell, not eval | Adds double quotes (") around a given payload. |
 | `phpconcat` | PHP code injection only | Runs the command through a PHP function named in concatenated pieces ('she'.'ll_e'.'xec'). |
 | `phphexname` | PHP code injection only | Runs the command through a PHP function named in hex ("\x73\x68\x65\x6c\x6c\x5f\x65\x78\x65\x63"). |
+| `phpserverheaders` | PHP code injection only | Moves the function and the command out of the payload and into HTTP headers it reads back through `$_SERVER`. |
 | `printf2echo` | POSIX shell, not eval | Replaces the printf-based ASCII to Decimal `printf "%d" "'$char'"` with `echo -n $char | od -An -tuC | xargs`. |
 | `pyhexname` | Python code injection only | Runs the command through a Python module and function named in hex ("\x6f\x73", "\x70\x6f\x70\x65\x6e"). |
 | `randomcase` | POSIX shell | Replaces each character in a user-supplied OS command with a random case. |
@@ -2163,6 +2407,19 @@ This option disables logging output to files, displaying all results exclusively
 ```bash  
 python commix.py --url="http://www.target.com/vuln.php?addr=1" --no-logging
 ```
+
+### Clean up the files commix left on the target
+Switch: `--cleanup`
+
+The file-based and tempfile-based techniques work by writing a file on the target and reading it back, so a run that used one leaves it behind. Ordinarily commix asks, once per file, whether to delete it. This switch answers yes in advance and removes them without asking.
+
+```bash
+python commix.py --url="http://www.target.com/vuln.php?addr=1" --cleanup
+```
+
+> [!NOTE]
+> - Only files commix itself created are removed, and only from targets where it can still execute a command to do it.
+> - What could not be removed is named at the end of the run, so nothing is left behind silently.
 
 ### Safely remove all data directory content
 Switch: `--purge`
