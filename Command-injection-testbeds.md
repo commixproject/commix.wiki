@@ -55,7 +55,7 @@ Each entry in this list contains known command injection flaws - some standalone
 | Tool / Lab | Description |
 |------------|-------------|
 | [**w3af-moth**](https://github.com/andresriancho/w3af-moth/) | A vulnerability and exploitation testbed used with w3af; includes CI vectors. |
-| [**commix-testbed**](https://github.com/stasinopoulos/commix-testbed) | Official testbed for [Commix](https://github.com/commixproject/commix), a tool for automating command injection attacks. |
+| [**commix-testbed**](https://github.com/commixproject/commix-testbed) | Official testbed for [Commix](https://github.com/commixproject/commix), a tool for automating command injection attacks. |
 | [**command-line-security-300 (CTF)**](https://github.com/ctfs/write-ups-2015/tree/bb4cfa25cf58f93a006ee75c33410e95fed211e3/school-ctf-winter-2015/exploit/command-line-security-300) | A challenge focused specifically on bypassing command-line restrictions and injection vectors. |
 | [**lfi-labs**](https://github.com/paralax/lfi-labs/) | While focused on LFI, several exercises tie into command execution via LFI-to-RCE chains. |
 | [**Testsparker**](http://php.testsparker.com/) | Online PHP-based vulnerable testbed with command injection and file upload vulnerabilities. |
