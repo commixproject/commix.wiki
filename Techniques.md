@@ -7,6 +7,9 @@
 | Results-based  | Classic command injection | Direct (in response)      | Fast     | Output must be reflected                      |
 | Results-based  | Classic code injection    | Direct (in response)      | Fast     | Output reflected; asked for with `--eval`     |
 | Results-based  | Classic command injection | Direct (via env vars)     | Fast     | Bash-based CGI or similar setup (Shellshock)  |
+| Boolean-based  | Blind command injection   | Indirect (via the page)   | Fast     | Shellshock confirmed, but nothing handed back |
+| Boolean-based  | Blind command injection   | Indirect (via the page)   | Fast     | Page differs with the command's result        |
+| Boolean-based  | Blind code injection      | Indirect (via the page)   | Fast     | As above; asked for with `--eval`             |
 | Time-based     | Blind command injection   | Indirect (via timing)     | Slow     | Delay observable in response time             |
 | Out-of-band    | Blind command injection   | Indirect (via own server) | Fast     | Target able to reach out, over HTTP(S) or DNS |
 | File-based     | Blind command injection   | Indirect (via file)       | Moderate | Writable directory and file access            |
@@ -26,10 +29,10 @@ a request to a server of your own. What is injected into is a separate choice: a
 is spliced into, or a string the target evaluates as code. `--eval` makes the second one, and the two
 compose, so a technique letter can be given either sink:
 
-| Sink                           | `--technique=r`           | `--technique=t`         | `--technique=f`         |
-|--------------------------------|---------------------------|-------------------------|-------------------------|
-| Shell (default)                | Classic command injection | Blind command injection | Blind command injection |
-| Evaluated code (with `--eval`) | Classic code injection    | Blind code injection    | Blind code injection    |
+| Sink                           | `--technique=r`           | `--technique=b`         | `--technique=t`         | `--technique=f`         |
+|--------------------------------|---------------------------|-------------------------|-------------------------|-------------------------|
+| Shell (default)                | Classic command injection | Blind command injection | Blind command injection | Blind command injection |
+| Evaluated code (with `--eval`) | Classic code injection    | Blind code injection    | Blind code injection    | Blind code injection    |
 
 The out-of-band technique carries whichever sink it is given. Anything else `--technique` names is
 tested against the shell only, and commix says so rather than testing nothing.
@@ -207,7 +210,65 @@ In **blind command injection** scenarios, the target server executes the injecte
 
 ### Commix supports the following blind injection techniques:
 
-#### 1. Time-Based Technique (Blind)
+#### 1. Boolean-Based Technique (Blind)
+
+This method chains a **test** onto the injected command and reads the answer off **the page itself**.
+Nothing of the output comes back, but an application that branches on whether the command succeeded -
+`Host is up` against `Host is down`, `seems to be up and running` against `seems to be down` - still
+answers one question about what happened. A question with a yes and a no is all a search needs, so
+each byte of the output is found by halving the range its ordinal sits in.
+
+It is the cheapest of the blind techniques: every question costs one request and no delay at all,
+where the time-based technique pays a `sleep` for each one. Because nothing is being measured,
+requests may also overlap freely - `--threads` speeds it up in a way it cannot speed up a technique
+that reads its answer from the clock.
+
+**How a true answer is told from a false one.** By default commix works it out for itself: the two
+questions it asks during detection have known answers, so the pages they come back with become the
+definition of yes and no, and every later answer is read against them. This is calibrated rather
+than compared to a threshold, because what a condition changes can be two characters of a page that
+is otherwise thousands - a difference no ratio of the whole page would notice.
+
+Where the automatic reading is not enough, say what a true answer looks like:
+
+| Option | A true answer is one where |
+|--------|----------------------------|
+| `--string=STR` | the page contains `STR` |
+| `--not-string=STR` | the page does not contain `STR` |
+| `--regexp=RE` | the page matches `RE` |
+| `--code=N` | the response status is `N` |
+
+> [!NOTE]
+> - Anchor a `--string` to where the result is printed rather than to its words alone. A page that
+>   explains itself carries those words in its prose too, and a pattern matching those matches every
+>   response.
+> - Detection asks the target to print something unguessable and measure it, so a page that merely
+>   differs between two requests is not mistaken for one that ran a command.
+> - Which separator carries the answer matters more here than elsewhere. With `;` every command runs
+>   and the exit status is the last one, so an application that appends anything after the injection
+>   point - a redirection, another argument - discards the test's result. `&&` survives that, being
+>   short-circuiting.
+> - The separators it can ask with are `;`, `&&`, `|` and a newline. `&` backgrounds what it chains,
+>   so a variable set before the test is gone by the time it runs, and `||` would need a bare pipe to
+>   index the output - a second separator either way, so neither is asked rather than reaching for one.
+> - Windows targets answer differently. cmd.exe hands no exit status back to a page that shows only
+>   what a command printed, so there the test prints a marker instead of gating the script, and the
+>   answer is still the difference between the two pages rather than the marker itself - which also
+>   shows up in the command line a target echoes, whether the test held or not.
+> - It also serves the `shellshock` module. Where that module confirms a target but the target hands
+>   nothing back, a test chained with `|| exit` leaves the shell before the CGI script runs, so the
+>   page the server serves when there is no script is the "no" and the ordinary page is the "yes".
+>   Engaged by itself, and only after the same calibration as anywhere else.
+
+```bash
+python commix.py --url="http://commix-testbed/scenarios/regular/POST/blind.php" --data="addr=127.0.0.1" --technique=b
+```
+
+```bash
+python commix.py --url="http://commix-testbed/scenarios/regular/GET/blind_exit_status.php?addr=127.0.0.1" --technique=b --string="<b>Host is up" --os-shell
+```
+
+#### 2. Time-Based Technique (Blind)
 
 This method involves injecting **delay-inducing commands** (e.g., `sleep`, `timeout`) and measuring the **server's response time**.
 
@@ -284,7 +345,7 @@ test{${sleep(5*(76<=ord(substr(rtrim(`uname`),0,1))))}}
 
 Although slower due to its indirect nature, this technique is effective in **highly restrictive environments** where output channels are blocked or sanitized.
 
-#### 2. Out-of-Band Technique (Blind)
+#### 3. Out-of-Band Technique (Blind)
 
 This method proves execution through a **channel other than the HTTP response**. The payload makes the
 target contact a server commix is listening on, and the interaction that arrives is the proof.
@@ -331,7 +392,7 @@ on the boundary that works, and the one that carries output back whole is prefer
 |---|---|---|---|---|
 | `curl` | yes | yes, in System32 since Windows 10 1803 | yes | yes, byte for byte from stdin |
 | `wget` | yes | no | yes | yes, though trailing newlines are lost and the size is bound by `ARG_MAX` |
-| `python` | yes | with `--interpreter=python` | yes | yes |
+| `python` | yes, tried first with `--interpreter=python` | no | yes | yes |
 | name lookup | yes | yes | yes | yes, hex-encoded across DNS labels |
 | `powershell` | no | yes | yes | yes |
 
@@ -413,7 +474,7 @@ exactly the points this technique exists for.
 The technique is **opt-in**, since by default it involves a public third-party server. See `--oob` and
 `--oob-server` in the [[Usage]] page.
 
-#### 3. File-Based Technique (Blind)
+#### 4. File-Based Technique (Blind)
 
 The command output is **not directly returned** in the HTTP response, so it is retrieved through a
 file the target writes instead of through the response itself. This approach involves **redirecting the output of injected commands to a file on the server’s filesystem**. The attacker then attempts to access this file through the web server or other available means. This technique is effective when the application suppresses direct output but allows writing files to a location served by the web server.
@@ -573,6 +634,7 @@ and the number of such positions is stated alongside the retrieved output.
 | | Unix-like target | Windows target |
 |---|---|---|
 | Separators tried | `;` `&` `&&` `\|` `\|\|` newline | `&` `&&` `\|` `\|\|` and the empty one - cmd.exe chains on nothing else |
+| Boolean-based technique | `;` `&&` `\|` newline, gating the script with `\|\| exit` | `&` `&&` `\|` `\|\|`, printing a marker from `for /f … if` - no exit status reaches the page |
 | Marker printing | `echo TAG` | `for /f … do @<nul set /p=TAG%i…`, which writes no trailing newline |
 | Arithmetic in the payload | `$((a+b))` inline | `set /a`, read out of a `for /f` loop |
 | Delay | `sleep N`, multiplied by the comparison | `cmd /c if %i == …` then `ping -n N 127.0.0.1 >nul` |
