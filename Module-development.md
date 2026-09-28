@@ -3,7 +3,7 @@ Commix supports a modular design, making it easy to extend its capabilities by a
 ## Modules versus techniques
 
 A **technique** is one of the ways commix proves and drives command execution through an injectable
-parameter - results-based, dynamic code evaluation, time-based, file-based, tempfile-based. They are
+parameter - results-based, dynamic code evaluation, boolean-based, time-based, file-based, tempfile-based. They are
 selected with `--technique`/`--skip-technique`, or by the injection type they report with `--type`,
 and are tested against every injection point commix finds.
 
