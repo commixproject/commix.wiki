@@ -1,5 +1,5 @@
-The following command injection filter bypass techniques are demonstrated using the official [dockerized version](https://hub.docker.com/repository/docker/commixproject/commix-testbed) of the Commix testbed. This Docker image provides a controlled environment to test various types of command injection vulnerabilities, including:
-- Classic, Blind, and Time-based injections
+The following command injection filter bypass techniques are demonstrated using the official [dockerized version](https://hub.docker.com/r/commixproject/commix-testbed) of the Commix testbed. This Docker image provides a controlled environment to test various types of command injection vulnerabilities, including:
+- Classic and Blind injections
 - Injections through HTTP headers, cookies, JSON/XML payloads
 - Obfuscated and filtered inputs
 
@@ -26,6 +26,22 @@ These scenarios help demonstrate how Commix's payload crafting, tampering techni
 | 10 | [simple_stop_alphanum.php](https://github.com/commixproject/commix-testbed/blob/master/scenarios/filters/simple_stop_alphanum.php) | Blocks inputs ending with a letter or number        |
 | 11 | [simple_start_alphanum.php](https://github.com/commixproject/commix-testbed/blob/master/scenarios/filters/simple_start_alphanum.php) | Requires input to start with a letter or number; nothing after that is checked |
 | 12 | [multiple_os_commands_blacklisting.php](https://github.com/commixproject/commix-testbed/blob/master/scenarios/filters/multiple_os_commands_blacklisting.php) | Detects and blocks known command names often used in exploits |
+
+
+## Contents
+
+- [1. lax_domain_name.php](#1-lax_domain_namephp)
+- [2. nested_quotes.php](#2-nested_quotesphp)
+- [3. no_space.php](#3-no_spacephp)
+- [4. no_space_no_colon_no_pipe_no_ampersand.php](#4-no_space_no_colon_no_pipe_no_ampersandphp)
+- [5. no_space_no_colon_no_pipe_no_ampersand_no_dollar.php](#5-no_space_no_colon_no_pipe_no_ampersand_no_dollarphp)
+- [6. no_colon_no_pipe_no_ampersand_no_dollar.php](#6-no_colon_no_pipe_no_ampersand_no_dollarphp)
+- [7. no_white_chars.php](#7-no_white_charsphp)
+- [8. no_white_chars_start_alphanum.php](#8-no_white_chars_start_alphanumphp)
+- [9. no_white_chars_stop_alnum.php](#9-no_white_chars_stop_alnumphp)
+- [10. simple_stop_alphanum.php](#10-simple_stop_alphanumphp)
+- [11. simple_start_alphanum.php](#11-simple_start_alphanumphp)
+- [12. multiple_os_commands_blacklisting.php](#12-multiple_os_commands_blacklistingphp)
 
 ---
 
