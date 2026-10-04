@@ -608,8 +608,9 @@ commix falls back to the delay-based reading described below, exactly as before.
 > - Tried on Windows targets too, read the way the boolean-based technique itself would read one -
 >   through a calibrated PowerShell marker probe rather than a bare exit status, since cmd.exe hands
 >   neither back to the page.
-> - Tried against an evaluation sink (`--eval`) as well, through the same PHP/Python grammar the
->   language's own boolean-based technique already builds its questions from.
+> - Tried against an evaluation sink (`--eval`) as well, through the same per-language grammar (`PHP`,
+>   `Python`, `Ruby`, `JavaScript` or `PowerShell`) the language's own boolean-based technique already builds its
+>   questions from.
 > - Not tried with `--interpreter` set, the one restriction the boolean-based technique still places
 >   on itself.
 > - `-v1` reports which of the two actually read the file, so the mechanism behind a run's output is
