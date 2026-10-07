@@ -48,8 +48,8 @@ against real targets.
 
 ## What commix does
 
-* **Five injection techniques** - results-based (classic), boolean-based (blind), time-based (blind), file-based (blind, with a tempfile-based variant for write-restricted targets), and out-of-band (OAST) over HTTP/S and DNS. The first four are selected with `--technique`, or by the type they report with `--type`; out-of-band is the separate `--oob` switch, so it can serve the modules too.
-* **Code injection** - `--eval` tests the string a target evaluates as code, in `PHP`, `Python`, `Ruby`, `JavaScript` or `PowerShell`, over the same five techniques.
+* **Four injection techniques** - results-based (classic), boolean-based (blind), time-based (blind), and file-based (blind, with a tempfile-based variant for write-restricted targets), selected with `--technique` or by the type they report with `--type` - plus an out-of-band (OAST) channel over HTTP/S and DNS on the separate `--oob` switch, so it can serve the modules too.
+* **Code injection** - `--eval` tests the string a target evaluates as code, in `PHP`, `Python`, `Ruby`, `JavaScript` or `PowerShell`, over the same four techniques (and the out-of-band channel).
 * **Broad injection surface** - GET/POST parameters, HTTP headers, cookies, and JSON/XML request bodies, plus the `shellshock` module for CGI targets.
 * **Interactive shells and post-exploitation** - an `os_shell` on the target, built-in `reverse_tcp` and `bind_tcp` modes, file `download`/`upload` over the established shell, and enumeration of the current user, hostname, privileges, system information, users and password hashes. Every finding can be re-proved with `--proof`, which runs an experiment of its own and writes the transcript beside the run's output.
 * **Filter and WAF evasion** - Multiple combinable tamper scripts, applied in a deterministic order.

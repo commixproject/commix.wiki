@@ -180,7 +180,8 @@ Options:
     --skip-technique..  Specify injection technique(s) to skip.
     --test-filter=TE..  Test only the given payload boundaries (e.g. ';').
     --test-skip=TEST..  Skip the given payload boundaries (e.g. '%0a').
-    --oob               Use an out-of-band (OAST) channel over HTTP(S).
+    --oob               Test over an out-of-band (OAST) channel (HTTP(S) or
+                        DNS, see '--oob-transport').
     --oob-server=OOB..  Self-hosted interactsh server to use.
     --oob-token=OOB_..  Auth token for the out-of-band server.
     --oob-transport=..  Client the target reaches the out-of-band server with
@@ -2973,7 +2974,7 @@ commix tests for command injection by default. This switch points the same techn
 Given on its own it covers every language that is supported - currently `php`, `python`, `ruby`, `javascript` and `powershell`. Naming one (e.g. `--eval="php"`) limits it to that language; short names are accepted, so `--eval="py"` and `--eval="python"` are the same, as they are for [`--interpreter`](https://github.com/commixproject/commix/wiki/Usage#use-an-alternative-interpreter-for-payloads) - `--eval="rb"`/`--eval="ruby"`, `--eval="js"`/`--eval="javascript"` and `--eval="ps"`/`--eval="powershell"` likewise.
 
 > [!NOTE]
-> - Every technique reaches the code injection sink, so `--eval` on its own tests all of them - results-based and blind code injection - and the out-of-band technique carries whichever sink it is given.
+> - Every technique reaches the code injection sink, so `--eval` on its own tests all of them - results-based and blind code injection - and the out-of-band channel carries whichever sink it is given too.
 > - Naming none probes each supported language in turn, stopping at the first that answers, because nothing the target says identifies which language is evaluating the string. Where the heuristic recognises one, the techniques that follow speak that one rather than searching again - so the cost of the sweep is paid once, in the heuristic, and not again per technique.
 > - When the heuristic test sees a parameter reaching such a function and this switch was not given, commix says so and asks whether to test for it; answering no carries on with the command injection tests.
 > - `--technique="e"` selected this before the switch existed; it is no longer accepted, and this switch replaces it.
