@@ -21,7 +21,7 @@ and command execution of its own; `shellshock.py` does exactly that.
 
 ## Creating a new module
 
-Assume we want to add a module named `new_module`, driven by a `--new-module` switch.
+Assume we want to add a module named `new_module`, which a run asks for with `--module="new_module"`. A module has no option of its own: `--module` is the only one, and it takes the name the registry files the module under.
 
 ### Step 1: Create the module package
 
@@ -64,13 +64,13 @@ MODULES = {
 }
 ```
 
-`load_modules()` walks this registry and runs the first module whose switch is set, so no import or
+`load_modules()` walks this registry and runs the first module `--module` named, so no import or
 call has to be hand-written into the loader. The registry lives in `settings.py` so that the option
 parser can read it without importing the loader.
 
-That is the only registration step: `--module` accepts any key in the registry, turns the matching
-switch on, and reports a name that matches nothing before the target is contacted. Nothing has to
-be added to `cmdline.py`.
+That is the only registration step: `--module` accepts any key in the registry, marks the matching
+module to be run, and reports a name that matches nothing before the target is contacted. Nothing
+has to be added to `cmdline.py`.
 
 ---
 
