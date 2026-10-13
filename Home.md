@@ -1,8 +1,11 @@
 Command injection is easy to introduce and easy to miss: an application passes user input into a
-shell, and a single unescaped separator turns a parameter into arbitrary code execution. What makes
-it hard to test by hand is that the evidence is rarely in the response. The command may run and
+shell, and a single unescaped separator turns a parameter into arbitrary code execution. 
+
+What makes it hard to test by hand is that the evidence is rarely in the response. The command may run and
 print nothing, its output may be swallowed by the page, or the only thing that changes is how long
-the reply takes. Commix exists to close that gap - it proves execution through whichever channel the
+the reply takes. 
+
+Commix exists to close that gap - it proves execution through whichever channel the
 target actually leaves open, then gives you a shell through it.
 
 This wiki is the user's manual: what commix supports, what every option does, and how to drive it
