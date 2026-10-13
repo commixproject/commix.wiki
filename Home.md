@@ -1,8 +1,3 @@
-**Commix** (short for [**comm**]and [**i**]njection e[**x**]ploiter) is an open source penetration
-testing tool, written by [Anastasios Stasinopoulos](https://github.com/stasinopoulos)
-([@ancst](https://x.com/ancst)), that automates the detection and exploitation of
-[command injection](https://owasp.org/www-community/attacks/Command_Injection) vulnerabilities.
-
 Command injection is easy to introduce and easy to miss: an application passes user input into a
 shell, and a single unescaped separator turns a parameter into arbitrary code execution. What makes
 it hard to test by hand is that the evidence is rarely in the response. The command may run and
