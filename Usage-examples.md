@@ -49,7 +49,7 @@ a line whose answer was never learned is left out rather than guessed at (the op
 not part of this summary - it is only reported when `--current-user`, `--hostname`, `--sys-info` or
 similar asks the target for it by name):
 
-**PoC (verified against `http://localhost:8081`):**
+**PoC:**
 ```text
 [14:59:15] [info] Fetching the target environment.
 Web application technology: 'Apache 2.4.7, PHP 5.5.9'
@@ -308,7 +308,7 @@ python commix.py --url="http://commix-testbed/scenarios/cookie/cookie(classic).p
 --cookie="addr=127.0.0.1"
 ```
 
-**PoC (verified against `http://localhost:8081`):** The `addr` cookie is the injection point; adding
+**PoC:** The `addr` cookie is the injection point; adding
 `--os-cmd="id"` to the command above confirms exploitation. Left unrestricted, commix confirms the
 parameter is injectable via all four techniques:
 
@@ -349,7 +349,7 @@ python commix.py --url="http://commix-testbed/scenarios/user-agent/ua(classic).p
 -p user-agent
 ```
 
-**PoC (verified against `http://localhost:8081`):** The `User-Agent` header is the injection point;
+**PoC:** The `User-Agent` header is the injection point;
 adding `--os-cmd="id"` to the command above confirms exploitation. Left unrestricted, commix confirms
 the parameter is injectable via all four techniques:
 
@@ -390,7 +390,7 @@ python commix.py --url="http://commix-testbed/scenarios/referer/referer(classic)
 -p referer
 ```
 
-**PoC (verified against `http://localhost:8081`):** The `Referer` header is the injection point;
+**PoC:** The `Referer` header is the injection point;
 adding `--os-cmd="id"` to the command above confirms exploitation. Left unrestricted, commix confirms
 the parameter is injectable via all four techniques:
 
@@ -442,7 +442,7 @@ python commix.py --url="http://commix-testbed/scenarios/regular/POST/classic_jso
 --data='{"addr":"127.0.0.1","name":"ancst"}'
 ```
 
-**PoC (verified against `http://localhost:8081`):** The JSON body's `addr` field is the injection
+**PoC:** The JSON body's `addr` field is the injection
 point; adding `--os-cmd="id"` to the command above confirms exploitation. Left unrestricted, commix
 confirms the parameter is injectable via all four techniques:
 
@@ -507,7 +507,7 @@ python commix.py --url="http://commix-testbed/scenarios/regular/POST/classic_xml
 --data='<?xml version="1.0" encoding="UTF-8"?><ping><addr>127.0.0.1</addr><count>4</count></ping>'
 ```
 
-**PoC (verified against `http://localhost:8081`):** The `<addr>` element is the injection point;
+**PoC:** The `<addr>` element is the injection point;
 adding `--os-cmd="id"` to the command above confirms exploitation. Left unrestricted, commix confirms
 the parameter is injectable via all four techniques:
 

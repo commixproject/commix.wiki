@@ -3,18 +3,20 @@
 #### User's manual
 * [[Usage]] - Exhaustive breakdown of all options and switches together with examples
 * [[Techniques]] - Techniques supported by commix
-* [[Download and update]] - Keep it up-to-date
-* [[Module development]] - Comprehensive guide for extending commix by developing custom modules
-* [[Third party libraries]] - Breakdown of third-party components utilized in commix
+* [[API]] - Driving commix over HTTP, a scan at a time
+* [[Download and update]] - Keep your copy up-to-date
+* [[Module development]] - Guide for extending commix with custom modules
+* [[Third party libraries]] - Third-party components used by commix
+* [[FAQ]] - Frequently Asked Questions
 * [[License]] - Copyright information
 
 #### Exploitation
-* [[Usage examples]] - Real-world examples of using commix across vulnerable applications
+* [[Usage examples]] - Real-world examples of using commix against vulnerable applications
 * [[Filters bypass examples]] - Payloads and techniques used to evade input filters
-* [[Getting shells]] - Examples of using commix to gain shell
+* [[Getting shells]] - Getting an interactive, reverse or bind shell
 
 #### Miscellaneous
-* [[Presentations]] - Conference talks, demos, and public presentations where commix has been featured or discussed.
+* [[Presentations]] - Conference talks and public presentations featuring commix
 * [[Screenshots]] - Visual examples of commix in action
-* [[Third party references]] - References to commix in books, articles, research papers, blog posts, etc
-* [[Command injection testbeds]] - A curated list of intentionally vulnerable web applications and platforms for safely testing commix
+* [[Third party references]] - References to commix in books, articles, research papers and blog posts
+* [[Command injection testbeds]] - Deliberately vulnerable targets for safely testing commix

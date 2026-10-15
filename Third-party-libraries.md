@@ -5,7 +5,7 @@
 | beautifulsoup     | BSD               |
 | chardet           | LGPL-2.1          |
 | colorama          | BSD               |
-| flatten           | MIT               |
+| flatten_json      | MIT               |
 | odict             | BSD               |
 | PySocks           | BSD               |
 | six               | MIT               |
@@ -18,8 +18,12 @@
 
 ### Dependencies not bundled
 
+None of these is needed for a run: each one is what a single option asks for, and `--dependencies` reports which of them this host already has.
+
 | Library / tool       | License           | 
 |----------------------|-------------------|
+| git                  | GPL-2.0           |
 | Metasploit Framework | BSD               |
 | PyReadline           | BSD               |
+| PyYAML               | MIT               |
 | pysqlite             | MIT               |
