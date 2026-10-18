@@ -319,9 +319,11 @@ They outlive `/task/<id>/delete`, which forgets the task rather than erasing wha
 
 > [!NOTE]
 > - An option that acts on the host serving the API rather than on the target is refused: `--alert`
-runs a command here, `-c` reads a file here, `--preprocess` and `--postprocess` run a script here,
-and `--install`, `--update` and `--purge` change this installation. A token for scanning somebody
-else's machine does not carry the right to run things on this one.
+runs a command here, `-c` reads a file here and `--save` writes one, `--preprocess` and
+`--postprocess` run a script here, `--install`, `--update` and `--purge` change this installation,
+and `--wizard` asks questions nobody is there to answer. `--smoke-test`, `--list-tampers` and
+`--dependencies` are refused too, each for the same reason: not being a scan at all. A token for
+scanning somebody else's machine does not carry the right to run things on this one.
 > - `--report-json`, `--output-dir` and `--batch` are settled by the server for every task, and
 setting them is refused rather than quietly overridden, so that what a task says it was given is
 what it was run with.
