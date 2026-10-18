@@ -1,6 +1,7 @@
 ### Contents
 
 #### User's manual
+* [[Features]] - What commix implements, at a glance
 * [[Usage]] - Exhaustive breakdown of all options and switches together with examples
 * [[Techniques]] - Techniques supported by commix
 * [[API]] - Driving commix over HTTP, a scan at a time
