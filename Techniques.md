@@ -604,6 +604,13 @@ Nothing has to be reflected in the response and no delay has to be measured, so 
 points that leave no trace at all - and unlike timing, it cannot be fooled by network jitter or a slow
 backend. Either the interaction arrived or it did not.
 
+The server behind the channel speaks the `interactsh` protocol. Left to itself commix registers
+against the public `oast.fun`, and if that one does not answer, against five more public servers of
+the same kind in turn (`oast.pro`, `oast.live`, `oast.site`, `oast.online`, `oast.me`) before giving
+up - so a single server's outage or rate-limiting does not stop the channel from working at all.
+`--oob-server` skips the pool entirely and registers against the one named instead, which is also
+the only way to keep interaction metadata off a server you do not control.
+
 #### Example Payload
 
 ```bash
@@ -653,7 +660,8 @@ The name lookup is what a target with no HTTP client at all still answers with, 
 only thing an egress filter lets past. On Unix-like systems `nslookup` is part of an optional package,
 so the payload asks `getent hosts`, `host` and `ping -c1` after it, chained on the separator being
 tested rather than on one of their own, and whichever of them exists does the lookup; on Windows
-`nslookup` is always there.
+`nslookup` is always there, but not necessarily left alone, so `Resolve-DnsName` (run through
+`powershell.exe`) follows it for the rare host where `nslookup` itself is blocked or removed.
 
 A DNS query carries no path, so the sum a payload asks the target to work out cannot travel with it.
 A point confirmed that way therefore rests on the interaction alone - and commix names the channel a
