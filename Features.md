@@ -8,7 +8,7 @@ Features implemented in commix include:
 * **Code injection** support (`--eval`) - tests the string a target evaluates as code, in PHP, Python, Ruby, JavaScript or PowerShell, over the same four techniques
 * **Broad injection surface** - GET/POST parameters, HTTP headers, cookies, and JSON, XML or GraphQL request bodies, plus a `shellshock` module for CGI targets and `--jwt` to test a JSON Web Token's `kid` claim as an injection point of its own
 * **Flexible targeting** - a single URL, a crawl, HTML forms, a sitemap, an OpenAPI (Swagger) description, a proxy log, a bulk file, a raw HTTP request file, or piped `stdin`
-* **Filter and WAF evasion** - multiple combinable [tamper scripts](Filters-bypass-examples), applied in a deterministic order
+* **Filter and WAF evasion** - multiple combinable [tamper scripts](Filters-bypass-examples), applied in a deterministic order, and offered on their own where a filter blocks what a plain payload needs
 * **Resumable scans** - results are stored per target in a session file and picked back up on the next run
 * **Machine-readable output** - export results as JSON, as a CSV covering every target tested, or as a HAR log of the run's HTTP traffic
 * **Reusable option profiles** - the options a run was given can be saved and reused on a later one

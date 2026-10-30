@@ -754,12 +754,12 @@ and the number of such positions is stated alongside the retrieved output.
 | | Unix-like target | Windows target |
 |---|---|---|
 | Separators tried | `;` `&` `&&` `\|` `\|\|` newline | `&` `&&` `\|` `\|\|` and the empty one - cmd.exe chains on nothing else |
-| Boolean-based technique | `;` `&&` `\|` newline, gating the script with `\|\| exit` | `&` `&&` `\|` `\|\|`, printing a marker from `for /f … if` - no exit status reaches the page |
+| Boolean-based technique | `;` `&&` `\|` newline - the test's own exit status where the page carries one, otherwise a marker printed only where it holds | `&` `&&` `\|` `\|\|`, printing a marker from `for /f … if` - no exit status reaches the page |
 | Marker printing | `echo TAG` | `for /f … do @<nul set /p=TAG%i…`, which writes no trailing newline |
 | Arithmetic in the payload | `$((a+b))` inline | `set /a`, read out of a `for /f` loop |
 | Delay | `sleep N`, multiplied by the comparison | `cmd /c if %i == …` then `ping -n N 127.0.0.1 >nul` |
 | Length comparison | `[ n -le $len ]` | `if %i GEQ n` |
-| Character comparison | `printf '%d'` on the character | `[int][char]` in PowerShell, compared numerically |
+| Character comparison | `printf '%d'` on the character, brought back into the range a byte has - or `od -A n -t u1` where the separator is a pipe and no variable survives to hold it | `[int][char]` in PowerShell, compared numerically |
 | Writing a file | `>` redirection | `powershell.exe Set-Content`, or `>` for command output |
 | Stored output for a temporary file | the text itself, read with `cut`/`awk` | one decimal per character, read by position |
 | Trailing junk from the application | ` #` ends the payload | `&rem ` ends the payload |

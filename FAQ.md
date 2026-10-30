@@ -101,8 +101,14 @@ secondary.
 
 There is no answer that holds for every one of them, because what a filter blocks is what decides it.
 What does work is reading what the target refused and picking the script that stops producing it:
-a filter that eats whitespace wants `space2ifs` or one of its neighbours, one that blocks a command's
-name wants `ansiquote` or `phpnoletters`, one that blocks `$()` wants `backticks`.
+one that blocks a command's name wants `ansiquote` or `phpnoletters`, one that blocks `$()` wants
+`backticks`. A filter that eats whitespace is the one commix offers to answer itself: where nothing
+is confirmed with a plain one, it asks before sending the techniques around again with `space2ifs`,
+and with `space2htab` after it where `$` turns out to be filtered too. Naming either of them
+yourself skips the question and pins the payload to that substitute from the start.
+
+Naming any script here also stops commix reaching for one itself, whether against a detected WAF/IPS
+or a filter it could not get past - what is given is what is applied, with nothing added behind it.
 
 `--list-tampers` prints every script with what it does to a payload, the
 [tamper script table](https://github.com/commixproject/commix/wiki/Usage#available-tamper-scripts)
