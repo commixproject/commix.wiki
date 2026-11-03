@@ -138,9 +138,10 @@ asks of a target.
 ## What is the difference between `--technique` and `--type`?
 
 A **technique** is how execution is proven, and a **type** is what the finding is reported as.
-`--type="c"` is the same as `--technique="r"`, and `--type="b"` the same as `--technique="btf"` -
-so the second is the shorter way to ask for a whole class when the distinction that matters is
-whether output is visible at all. The two cannot be given together.
+`--type="c"` is the same as `--technique="r"`, and `--type="b"` the same as `--technique="btf"`
+- so the second is the shorter way to ask for a whole class when the distinction that matters
+is whether output is visible at all. `--type` cannot be given alongside `--technique` or
+`--skip-technique`, since each of them answers the same question.
 
 ## Why does the file-based technique ask me where to write?
 
