@@ -3263,7 +3263,7 @@ A technique is named for how its result comes back; what it reached is the injec
 - `(R)esults-based`: The output of an injected command is reflected directly in the server’s HTTP response, and read back from it. It is reported as a `classic` injection type. It is the most straightforward injection method, allowing immediate verification of successful command execution by analyzing the HTTP response content. For example, injecting `id` and observing the user and group information directly in the response body. This technique is highly effective when the vulnerable application does not sanitize or suppress command output in its responses.
 - `(B)oolean-based`: No command output reaches the response at all; instead the target is made to branch on the command it ran, and execution is proven by which of two page states the response falls into - matched with [`--string`, `--not-string`, `--regexp` or `--code`](https://github.com/commixproject/commix/wiki/Usage#say-what-a-true-answer-looks-like), or calibrated automatically when none of those is given. It is reported as a `blind` injection type. Unlike the time-based technique it needs no delay and no clock, at the cost of needing a page that visibly differs between the two branches.
 - `(T)ime-based`: This technique does not rely on visible output; instead, it exploits blind injection by conditionally delaying the server's response. Payloads typically use commands (like `sleep` or `timeout`) to introduce measurable delays when specific conditions are met. By observing variations in response times, attackers can infer system behavior, evaluate boolean conditions, or extract data one bit at a time. Although inherently slower due to its indirect feedback mechanism, this approach is highly effective in restrictive environments where standard output channels are filtered, suppressed, or entirely unavailable.
-- `(F)ile-based`: This `blind` injection technique writes the output of executed commands to a file on the server's filesystem, which is then read back to confirm successful execution. It requires either knowledge or educated guessing of a writable path on the server. When the file can be placed under the web server's document root, it is retrieved over HTTP. When this is not possible - due to file system restrictions, permission issues, or unknown writable locations - the payload falls back to a temporary directory (e.g., `/tmp`, `/var/tmp`, or `C:\Windows\Temp`) and the output is recovered through response delays instead. Both cases are reported as `File-based`; where the output file lives is a mechanism of the technique, not a technique of its own. It is particularly useful when direct command output is suppressed but file I/O is allowed.
+- `(F)ile-based`: This `blind` injection technique writes the output of executed commands to a file on the server's filesystem, which is then read back to confirm successful execution. It requires a writable path on the server - named with [`--web-root`](https://github.com/commixproject/commix/wiki/Usage#set-web-server-document-root-directory-for-file-operations), [worked out from the target](https://github.com/commixproject/commix/wiki/Usage#choosing-a-document-root-when-none-is-given) where a technique whose output comes back is already confirmed, or chosen from the candidates offered where it cannot be. When the file can be placed under the web server's document root, it is retrieved over HTTP. When this is not possible - due to file system restrictions, permission issues, or unknown writable locations - the payload falls back to a temporary directory (e.g., `/tmp`, `/var/tmp`, or `C:\Windows\Temp`) and the output is recovered through response delays instead. Both cases are reported as `File-based`; where the output file lives is a mechanism of the technique, not a technique of its own. It is particularly useful when direct command output is suppressed but file I/O is allowed.
 
 > [!NOTE]
 > - You can specify one or multiple techniques (e.g., `--technique="rt"`), with or without separating commas, in any case.
@@ -3749,19 +3749,31 @@ Do you want to use a random file 'ZBBMWM.txt' to receive the execution output? [
 Where no `--web-root` is named and the recognised web server's own default does not hold up, commix no longer asks for a single directory outright - it works through a short sequence first, each step cheaper than the next:
 
 1. **Checked against the target**, if the document root was already guessed from the server's banner - the guess is tried as is before anything is asked.
-2. **Derived from a leaked path**, if the target's own front page has already printed an absolute file path of its own (a PHP warning, a stack trace, anything matching a generic document-root directory name such as `public_html`, `htdocs`, `www` or `wwwroot`) - the path is cut at that directory and used without asking.
-3. **A four-choice menu**, once neither of the above holds:
+2. **Asked of the target**, where a technique whose output comes back - results-based, or code injection through [`--eval`](https://github.com/commixproject/commix/wiki/Usage#test-for-code-injection) - is already confirmed on the parameter. The directory the script runs in is one command away, and the URL says how far under the document root that script sits, so the root is what is left of the one with the other taken off its end. An answer the target gives about itself beats any candidate, and it costs a single request - asked only where the document root is actually needed, so a run that never reaches the file-based technique never pays for it. Where the two do not line up - an alias, a rewrite, a script reached by a path it is not stored under - nothing is taken from it and the steps below run as they would have.
+3. **Derived from a leaked path**, if the target's own front page has already printed an absolute file path of its own (a PHP warning, a stack trace). The path is cut at a generic document-root directory name such as `public_html`, `htdocs`, `www` or `wwwroot`, or at the target's own hostname where the root is named after it; failing both, the URL's own path is taken off the end of it, which leaves the root the same way the script's directory does above. A Windows path is read with its drive letter and handed back written the way the target writes its own.
+4. **A four-choice menu**, once none of the above holds:
    ```text
    [1] Common location(s)
    [2] Custom location(s)
    [3] Custom directory list file
    [4] Brute force search
    ```
-   `[1]` tries a short built-in list of common document roots for the target's operating system (`/var/www/html`, `/var/www`, `C:\inetpub\wwwroot`, and the like). `[2]` reads a comma-separated list typed in on the spot. `[3]` reads one absolute path per line from a file. `[4]` builds every combination of a wider set of root names under common parent directories and tries them in turn. Whichever list is chosen, every candidate directory in it is tried before commix gives up on the document root and falls back to a temporary directory instead - the same fallback [`--failed-tries`](https://github.com/commixproject/commix/wiki/Usage#set-max-number-of-failed-attempts) governs.
+   `[1]` tries a short built-in list of common document roots for the target's operating system (`/var/www/html`, `/var/www`, `C:\inetpub\wwwroot`, and the like). `[2]` reads a comma-separated list typed in on the spot. `[3]` reads one absolute path per line from a file. `[4]` builds every combination of a wider set of root names under common parent directories - virtual-host layouts and macOS among them - and tries them in turn. Whichever list is chosen, every candidate directory in it is tried before commix gives up on the document root and falls back to a temporary directory instead - the same fallback [`--failed-tries`](https://github.com/commixproject/commix/wiki/Usage#set-max-number-of-failed-attempts) governs.
 
 [`--answers`](https://github.com/commixproject/commix/wiki/Usage#predefine-answers-to-interactive-questions) matches this menu the same way it matches any other free-text prompt commix shows - by a substring of the question and its options, e.g. `--answers="directory paths=/var/www/html,/srv/www"` for choice `[2]`.
 
-**PoC (`--batch`, no `--web-root`):** nothing is leaked and the server's own guess does not hold up, so the menu is shown; `--batch` picks the default, `[1]`. The technique says it has started before asking anything, and says so again once the answers are in and the testing it announced actually runs:
+**PoC (`--batch`, no `--web-root`, against a page whose output comes back):** the results-based technique is confirmed first, so the root is asked of the target rather than chosen from a list - no menu, and the file is written to the document root the target itself named:
+```text
+[info] Testing the file-based blind command injection technique, please wait...
+[info] Retrieved the web server document root: '/var/www/commix-testbed.com/public_html/'.
+[info] Attempting to create a file in a writable directory for execution output.
+Do you want to use a random file ('MAFBIA.txt') to receive the execution output? [Y/n] Y
+Do you want to use the URL 'http://localhost:8080/MAFBIA.txt' to receive the execution output? [Y/n] Y
+[info] Continue testing the file-based blind command injection technique, please wait... (done)
+[info] GET parameter 'addr' appears to be injectable via file-based blind command injection technique.
+```
+
+**PoC (`--batch`, no `--web-root`, against a page that answers with nothing):** this scenario throws its output away, so no technique that could carry the question is confirmed and nothing is leaked either - the menu is shown, and `--batch` picks the default, `[1]`:
 ```text
 [info] Testing the file-based blind command injection technique, please wait...
 [warning] Unable to automatically retrieve the web server document root.
@@ -3772,9 +3784,7 @@ What do you want to use for the writable directory?
 [4] Brute force search
 > 1
 [info] Attempting to create a file in common location(s) for execution output.
-Do you want to use a random file 'HLUBKG.txt' to receive the execution output? [Y/n] Y
-Do you want to use the URL 'http://localhost:8081/HLUBKG.txt' to receive the execution output? [Y/n] Y
-[info] Continue testing the file-based blind command injection technique, please wait... (done)
+Do you want to use a random file ('GDYBKQ.txt') to receive the execution output? [Y/n] Y
 [info] GET parameter 'addr' appears to be injectable via file-based blind command injection technique.
 ```
 

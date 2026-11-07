@@ -119,9 +119,9 @@ works through real ones. Several can be combined, and are applied in a fixed ord
 ## Does commix test anything besides OS command injection?
 
 **Yes.** [`--eval`](https://github.com/commixproject/commix/wiki/Usage#test-for-code-injection)
-tests the string a target evaluates as code, in `PHP`, `Python`, `Ruby`, `JavaScript` or
-`PowerShell`, over the same techniques. The `shellshock` module tests CGI targets for
-[CVE-2014-6271](https://github.com/commixproject/commix/wiki/Usage#modules), and
+tests the string a target evaluates as code, in `PHP`, `Python`, `Ruby`, `JavaScript`,
+`PowerShell`, `Perl` or `Lua`, over the same techniques. The `shellshock` module tests CGI targets for
+[CVE-2014-6271](https://github.com/commixproject/commix/wiki/Usage#activate-the-shellshock-injection-module), and
 [`--jwt`](https://github.com/commixproject/commix/wiki/Usage#audit-the-requests-json-web-token)
 reads a JSON Web Token the request carries and tests its `kid` as an injection point of its own.
 
@@ -146,9 +146,13 @@ is whether output is visible at all. `--type` cannot be given alongside `--techn
 ## Why does the file-based technique ask me where to write?
 
 Because it has to put a file somewhere the web server will serve back, and the document root is
-not something a target usually says. Where commix cannot work it out, it offers the common
-locations, a list of your own, a file of them, or a brute-force search - see
-[the document root menu](https://github.com/commixproject/commix/wiki/Usage#set-web-server-document-root-directory-for-file-operations).
+not something a target usually says. It is asked for first, though: where a technique whose output
+comes back is already confirmed, the directory the script runs in is one command away, and the URL
+says how far under the root that script sits - so the two together give the root outright. Failing
+that, an absolute path the target has printed about itself is cut down to one. The menu is what is
+left when neither holds, offering the common locations, a list of your own, a file of them, or a
+brute-force search - see
+[choosing a document root](https://github.com/commixproject/commix/wiki/Usage#choosing-a-document-root-when-none-is-given).
 [`--web-root`](https://github.com/commixproject/commix/wiki/Usage#set-web-server-document-root-directory-for-file-operations)
 skips the question when you already know it.
 
