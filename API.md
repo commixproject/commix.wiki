@@ -46,7 +46,7 @@ Every answer is JSON and says whether what was asked for happened.
 ```json
 {
   "success": true,
-  "version": "v4.2.devXYZ",
+  "version": "vN.N.devXYZ",
   "api": "1.0"
 }
 ```
@@ -238,7 +238,7 @@ python commixapi.py -c --token=s3cr3t
 ```
 
 ```
-[08:43:01] [info] Talking to commix v4.2.dev219 at 'http://127.0.0.1:8907'.
+[09:36:01] [info] Talking to commix vN.N.devXYZ at 'http://127.0.0.1:8907'.
 Available Commands
 ==================
 

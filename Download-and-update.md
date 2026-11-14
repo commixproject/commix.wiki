@@ -36,6 +36,9 @@ This will pull and apply the latest updates directly from the official repositor
 >   to commix's own source are lost. Anything else you keep in that directory is left untouched.
 > - Where the update cannot be completed - no `git` on the system, no network, or a repository that
 >   has diverged from the official one - commix says why rather than reporting success.
+> - A copy that has gone more than 180 days without one says so at the end of a run, naming how long
+>   it has been. It is read off the files on disk rather than asked of anything, so a run that never
+>   reaches the network still knows.
 
 ### Verify installation
 
