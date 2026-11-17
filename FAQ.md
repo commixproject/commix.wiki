@@ -102,10 +102,14 @@ secondary.
 There is no answer that holds for every one of them, because what a filter blocks is what decides it.
 What does work is reading what the target refused and picking the script that stops producing it:
 one that blocks a command's name wants `ansiquote` or `phpnoletters`, one that blocks `$()` wants
-`backticks`. A filter that eats whitespace is the one commix offers to answer itself: where nothing
+`backticks`. A filter that eats whitespace is one commix offers to answer itself: where nothing
 is confirmed with a plain one, it asks before sending the techniques around again with `space2ifs`,
-and with `space2htab` after it where `$` turns out to be filtered too. Naming either of them
-yourself skips the question and pins the payload to that substitute from the start.
+and with `space2htab` after it where `$` turns out to be filtered too. `dashlesstest` and
+`backticks` follow on the same terms, for a filter built on `-` and one built on `$`. So does
+`printf2echo`, for a filter on what the payloads print with - and that one commix can often name
+before asking, since the heuristic test goes out printing with both names and an answer carrying
+only one of them says which is still getting through. Naming any of them yourself skips the
+question and pins the payload to that substitute from the start.
 
 Naming any script here also stops commix reaching for one itself, whether against a detected WAF/IPS
 or a filter it could not get past - what is given is what is applied, with nothing added behind it.
