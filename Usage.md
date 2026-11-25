@@ -625,6 +625,9 @@ This option allows you to load a previously saved session from a `.sqlite` file.
 > - Sessions are automatically saved in the `.output/` directory - unless a custom path is specified.
 > - Combine with `--output-dir` for streamlined session and result management.
 > - Use `--ignore-session` if you want to temporarily skip loading a session without deleting it.
+> - A later run against a target whose session already holds findings tests only the techniques stored in it - what was
+>   found is checked again without paying for the others. `--technique` names a different set; `--flush-session` and
+>   `--ignore-session` test every technique again.
 > - A run that reports findings it replayed rather than found says how old the file they came out of
 >   is, once that is a week or more. Nothing in such a run was sent to the target, so a finding
 >   stored before the application was patched still reads as one; `--flush-session` tests it again
@@ -3276,7 +3279,7 @@ Do you want commix to try again in case plain whitespace is being filtered (e.g.
 
 Answering yes sends the techniques around again with `${IFS}` in place of each space, and again with a tab where `$` turns out to be filtered along with the whitespace. Answering no leaves the run as it was. Naming the script here instead skips the question and pins the payload to that one substitute from the start, which is what makes it worth naming when a particular target needs exactly one of them.
 
-A filtered `-` is offered the same way, as a question of its own: every numeric test commix writes leans on `-eq`/`-ne`, so where nothing is confirmed and `dashlesstest` has not already been applied, commix asks before going around again with its tests written without one.
+A filtered `-` is offered the same way, as a question of its own: every numeric test commix writes leans on `-eq`/`-ne`, and the readings beside them on the options of `wc`, `tail`, `head` and `od`, so where nothing is confirmed and `dashlesstest` has not already been applied, commix asks before going around again with all of those written without one.
 
 A filtered `$` is the third of these, and the one none of the others can be written around: every command substitution commix writes opens with it, the heuristic's own probe included, and so does the `${IFS}` the whitespace retry reaches for first. A backtick opens the same substitution and is a different character, so where the probe comes back empty commix asks before trying that way:
 
@@ -4423,6 +4426,12 @@ whose answers it already knows. Give one of them where that reading is not enoug
 >   target is asked a test that stops the script when it fails, and a Windows one a test that prints
 >   a marker when it holds, cmd.exe handing no exit status back to a page that shows only what a
 >   command printed.
+> - The named answer is applied to every page, including one from something in front of the target
+>   (an "unavailable" notice, a gateway error): `--string` reads it as false and `--code` as true where
+>   it carries that status, so a byte can come back wrong without being marked. `--retry-on` names such a
+>   page so the question is asked again.
+> - Where the false answer comes back as an HTTP error status, `--code` needs that status in
+>   `--ignore-code` as well (for example `--code=200 --ignore-code=500`).
 > - See the **[techniques](https://github.com/commixproject/commix/wiki/Techniques)** page for what
 >   the technique does with them.
 
@@ -4999,7 +5008,7 @@ reads no longer matches what it is looking for.
 | `cmd2loop` | POSIX shell, not eval | Wraps the payload's command in a single-iteration 'for' loop, so it is reached through a shell keyword instead of a separator. |
 | `cmd2var` | POSIX shell | Splits the name of the user-supplied operating system command across unset shell variables. |
 | `cmd2wildcard` | POSIX shell | Replaces the paths in the user-supplied operating system command with wildcards (/[b]in/[c]at). |
-| `dashlesstest` | POSIX shell, not eval | Runs `test`'s numeric comparisons without a "-" of their own - equality as string comparison, ordering through `expr`, whichever side of the comparison holds the plain number - for a target that strips a bare "-" outright. |
+| `dashlesstest` | POSIX shell, not eval | Writes what a payload reads a result by without a "-" of its own, for a target that strips a bare "-" outright: `test`'s numeric comparisons (equality as string comparison, ordering through `expr`, whichever side holds the plain number), a word's length, a byte's ordinal, and the marker a boolean answer is printed by. Between them that is every "-" the results-, boolean-, time- and file-based techniques write. The out-of-band technique follows it as well: the curl and interpreter transports and the name lookup chain are written without one, and the clients that cannot be (wget, openssl) are left out of the sweep. Not among them are the tempfile-based technique's own reading and the hex encoding the out-of-band name lookups carry output in - each goes through options, which are spelled with the character being avoided - and a run reaching either is told so. |
 | `noletters` | POSIX shell, not eval | Rewrites a bare command name in a given payload as a filename glob of the same length (echo -> /???/????), resolved by the shell against '/bin' rather than typed as a word. Only reaches a target whose '/bin' holds exactly one file of that length; an ambiguous match is left as the glob and fails outright. |
 | `printf2echo` | POSIX shell, not eval | Prints with `echo` wherever a payload prints with `printf`, for a target that refuses `printf` by name, and reads a byte with `echo -n $char | od -An -tuC | xargs` instead of `printf '%d' "'$char"` where the pipe is the separator under test. `echo` reads backslashes as escapes on some shells and a leading `-n` as an option, so such outputs may come back changed. |
 | `randomcase` | any | Replaces each character in a user-supplied OS command's name with a random case, read back by `awk` where the shell cares which case it was given. Only the name, on either target - a fold over the arguments would lower their own letters with it. |

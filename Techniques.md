@@ -395,6 +395,32 @@ Where the automatic reading is not enough, say what a true answer looks like:
 >   often - is asked once more before that byte is given up on. One still unresolved after the retry
 >   is marked `?` in the output rather than dropped from it, the same way the time-related techniques
 >   already mark theirs.
+>   A page that resembles neither of the two the oracle was taught on - a maintenance page, a gateway
+>   error, a block notice - is read the same way, as no answer, rather than as whichever of the two it is
+>   nearer to. Where the length of the output cannot be read, commix says so instead of reporting an empty
+>   output. `--retry-on` names a transient page that should simply be asked again. Two cases are not caught:
+>   true and false pages that share little with each other, and an error rendered inside the site's own
+>   template, which looks like an answer.
+>   Which of the two answers a page is comes from the text only one of them holds, taken where the two pages
+>   the oracle was taught on disagree: a notice or a banner that appears on every page after that does not turn
+>   a true answer into a false one. Where the two disagree in more than eight places, or over a stretch longer than
+>   twenty thousand characters, there is no such text and the answer is read from how much each page resembles
+>   the response instead.
+> - A finding on `|` cannot read output back while the commands are written with backticks: the length of the
+>   output can be measured, but no byte of it can. Such a finding is not read from, and it is not given up on
+>   either. It is set aside while the passes still ahead look for a boundary that can carry the retrieval, and a
+>   readable one found there replaces it. Where none is found it stands, and commix says that command execution
+>   was confirmed but output retrieval is unavailable through it, rather than printing `?` for every byte.
+>   Backticks asked for with `--tamper=backticks` are kept as given; such a finding is still set aside while the
+>   passes ahead look for a separator that carries the retrieval through them.
+> - A named answer is applied as given, to every page. A page from something in front of the target - an
+>   "unavailable" notice, a gateway error - is read as that answer: `--string` reads it as false and `--code` as
+>   true where the page carries that status, so a byte or a length can come back wrong without being marked.
+>   `--retry-on` names such a page, so the question is asked again instead. Without a named answer the same
+>   page is read as no answer, as above.
+> - `--code` compares the status of the answers the target serves. Where the false answer comes back as an HTTP
+>   error status, list that status in `--ignore-code` as well (for example `--code=200 --ignore-code=500`);
+>   otherwise it is not read as an answer and the parameter is not found.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/POST/blind.php" --data="addr=127.0.0.1" --technique=b
@@ -452,8 +478,13 @@ Two further details follow from cmd.exe's `IF`:
 - **Lengths are compared with `GEQ`**, not `==`, so the length can be binary searched rather than
   walked. An equality test only ever answers the one candidate it is given.
 - **Characters are compared as numbers.** `IF` compares strings by locale collation, where `M GEQ a`
-  holds, so the ordinal is worked out on the target - `[int][char](...)` in PowerShell - and the
-  comparison is numeric.
+  holds, so the ordinal is worked out on the target - `[int][char](...)` in PowerShell, or, on the
+  unconditional separator (`&`), two hex digits from `certutil -encodehex` on the command's own
+  output, compared the same way a fixed-width hex pair sorts as the byte it stands for. The hex form
+  exists because `set` gives a raw, unescaped `^` in that output a second, corrupting pass of
+  cmd.exe's own caret-escape handling - silent and consistent, not a flaky read - which hex digits,
+  carrying no such meaning to `cmd.exe`, are never subject to. `&&`, `|` and `||` still read through
+  PowerShell; the comparison is numeric either way.
 
 ##### Against an evaluation sink (`--eval`)
 

@@ -432,6 +432,8 @@ python commix.py --url="https://192.168.2.12/do/cmd/*" \
 
 Commix automatically detects `JSON` content in the request body and targets specified fields for injection. In this example, the `addr` field within the `JSON` payload is modified to exploit command injection vulnerabilities.
 
+The member's own value stays in front of the payload, as it does for a form field. A member the application validates or echoes back is therefore tested as it would be through a form.
+
 ```bash  
 python commix.py --url="http://commix-testbed/scenarios/regular/POST/classic_json.php" \
 --data='{"addr":"127.0.0.1","name":"ancst"}'
@@ -989,9 +991,11 @@ not just where a separator would sit: `-` breaks `test`'s own `-eq`/`-ne`, which
 false-positive check uses to tell a real timing difference from noise, reading `test 20 -eq 20` back
 as `test 20 eq 20` - a syntax error - on every single attempt. `dashlesstest` rewrites that comparison
 as `=`/`!=` instead, which needs no `-` and reads the identical result for the plain, unpadded decimal
-integers commix always compares this way. `$` being blocked the same way rules out every technique
-that reads a command's output back through a captured shell variable; plain file-based writes straight
-to a file and rereads it over HTTP, needing neither character.
+integers commix always compares this way - and the readings beside it, a word's length and a byte's
+ordinal, through `expr` rather than through the options of `wc`, `tail`, `head` and `od`. `$` being
+blocked the same way rules out every technique that reads a command's output back through a captured
+shell variable; plain file-based writes straight to a file and rereads it over HTTP, needing neither
+character.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/ctf/dvwa_command_injection.php" --data="ip=127.0.0.1" --skip-subst --skip-calc --tamper=dashlesstest --technique=f --web-root=/var/www/html/ --os-cmd="id"
