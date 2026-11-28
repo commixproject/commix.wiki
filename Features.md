@@ -6,7 +6,7 @@ Features implemented in commix include:
 * **Four injection techniques** - results-based (classic), boolean-based (blind), time-based (blind), and file-based (blind, with a tempfile-based variant for write-restricted targets) - selected with `--technique` or by the type they report with `--type`
 * An **out-of-band (OAST) channel** over HTTP/S and DNS on the separate `--oob` switch
 * **Code injection** support (`--eval`) - tests the string a target evaluates as code, in PHP, Python, Ruby, JavaScript, PowerShell, Perl or Lua, over the same four techniques
-* **Broad injection surface** - GET/POST parameters, HTTP headers, cookies, and JSON, XML or GraphQL request bodies, plus a `shellshock` module for CGI targets and `--jwt` to test a JSON Web Token's `kid` claim as an injection point of its own
+* **Broad injection surface** - GET/POST parameters, HTTP headers, cookies, and JSON, XML, GraphQL or multipart request bodies, plus a `shellshock` module for CGI targets and `--jwt` to test a JSON Web Token's `kid` claim as an injection point of its own
 * **Flexible targeting** - a single URL, a crawl, HTML forms, a sitemap, an OpenAPI (Swagger) description, a proxy log, a bulk file, a raw HTTP request file, or piped `stdin`
 * **Filter and WAF evasion** - multiple combinable [tamper scripts](Filters-bypass-examples), applied in a deterministic order, and offered on their own where a filter blocks what a plain payload needs
 * **Resumable scans** - results are stored per target in a session file and picked back up on the next run
