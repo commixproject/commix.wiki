@@ -588,8 +588,9 @@ Switch: `--update`
 This option ensures that you are using the most up-to-date exploit techniques and features. Keeping the tool updated improves detection accuracy and allows you to leverage the latest security research.
 
 > [!NOTE]
-> - This option requires that commix was installed via `git clone` from the official repository. The update mechanism uses `Git` to fetch and apply the latest commits. 
-> - If you are running commix from a static release package (such as a `ZIP` archive), the `--update` switch will not function properly, and you will need to manually download newer versions.
+> - This option requires that commix was installed via `git clone` from the official repository. The update mechanism uses `Git` to fetch the latest revision and fast-forward the clone to it.
+> - Local changes are never discarded: with any file git tracks changed, or with commits of the clone's own, the update is not applied and commix says why. See [Download and update](https://github.com/commixproject/commix/wiki/Download-and-update).
+> - If you are running commix from a static release package (such as a `ZIP` archive), `--update` does not replace any files; it says whether a newer version exists and where to download it.
 
 ```bash
 python commix.py --update
@@ -625,9 +626,10 @@ This option allows you to load a previously saved session from a `.sqlite` file.
 > - Sessions are automatically saved in the `.output/` directory - unless a custom path is specified.
 > - Combine with `--output-dir` for streamlined session and result management.
 > - Use `--ignore-session` if you want to temporarily skip loading a session without deleting it.
-> - A later run against a target whose session already holds findings tests only the techniques stored in it - what was
->   found is checked again without paying for the others. `--technique` names a different set; `--flush-session` and
->   `--ignore-session` test every technique again.
+> - A later run against a target whose session already holds findings tests a parameter found injectable only with the
+>   techniques stored for it - what was found is checked again without paying for the others. A parameter with nothing
+>   stored is tested with every technique, whatever was found on another. `--technique` names a different set;
+>   `--flush-session` and `--ignore-session` test every technique again.
 > - A run that reports findings it replayed rather than found says how old the file they came out of
 >   is, once that is a week or more. Nothing in such a run was sent to the target, so a finding
 >   stored before the application was patched still reads as one; `--flush-session` tests it again
@@ -638,6 +640,14 @@ This option allows you to load a previously saved session from a `.sqlite` file.
 >   than silently applied; `--flush-session` re-tests with the new values. A different `--web-root` is
 >   the one exception: the stored file-based finding is dropped and re-detected fresh against it
 >   instead, since replaying the old payload as is would write to both directories at once.
+> - A resumed finding is also replayed with the tamper scripts, the whitespace and the command
+>   substitution it was confirmed with, rather than ones worked out again from the stored payload. A
+>   session written by an earlier version, which does not record them, is replayed as before.
+> - A command's output is kept for later runs only when every character of it was read. An answer
+>   retrieved one character at a time that came back with characters left unread - an enumeration,
+>   `--file-read`, or a command in the boolean or out-of-band shell - is asked for again by the next
+>   run rather than served from the session; a time-based or tempfile-based retrieval that was cut
+>   short keeps the characters it already has for the next run to continue from.
 
 ```bash
 python commix.py -s session_data.sqlite
@@ -1176,6 +1186,8 @@ This option is the main entry point for commix to begin injection testing. You m
 > [!NOTE]
 > - A fragment (e.g. `#section`) is ignored, with a warning, since it never leaves the browser and a payload placed after it would not reach the target.
 > - A URL given without a scheme is read as an HTTP one (i.e. `commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1` is read as `http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1`), unless it names port 443, which is read as HTTPS.
+> - Where the address carries its values in the path rather than in a query (REST-style, e.g. `/api/ping/127.0.0.1`), placing the `*` injection marker in the path tests that spot: after a value (`/api/ping/127.0.0.1*`, the value kept in front of the payload) or as a whole segment (`/do/cmd/*`). Each marker in the path is a place of its own, reported as `#1`, `#2` in the order they appear; a query beside it is tested as usual (with its own markers, if it carries any). Every place marked with `*` is tested, as any marked value is; with `INJECT_HERE` written in its place, `-p` picks among them (e.g. `-p '#2'`).
+> - A slash (`/`) does not reach a path segment as one: written as it is it ends the segment, and written as `%2F` it is refused by a default Apache (`404`). A command that contains one (e.g. `cat /etc/passwd`) therefore needs `--tamper=slash2env` at a path injection point.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1"
@@ -1287,6 +1299,9 @@ Option: `-r REQUESTFILE`
 This option is useful for complex requests that cannot be easily specified on the command line, such as those with custom headers, cookies, or POST data. The request file must contain the full raw HTTP request exactly as it is sent to the server, allowing precise replay and testing.
 
 A file holding more than one request is also accepted, in which case every request it describes is tested in turn, exactly as with `-l`.
+
+> [!NOTE]
+> A `multipart/form-data` body in a file holding a single request is sent with the line endings the file is written with, so a body captured with `CRLF` keeps them in every part. Other bodies are read as before.
 
 ```bash
 python commix.py -r request.txt
@@ -1495,10 +1510,14 @@ It can be useful for:
 > [!NOTE]
 > - You can override the method explicitly using `--method` (if needed).
 > - This approach is useful for testing forms, and APIs that expect `POST`ed data.
-> - `JSON` and `XML` bodies are recognized whatever their shape, including a body holding a single parameter or a nested one, and are sent with the layout they were given: indentation, the spacing around separators and the whitespace between tags are all kept as provided.
+> - `JSON` and `XML` bodies are recognized whatever their shape, including a body holding a single parameter or a nested one, and are sent with the layout they were given: indentation, the spacing around separators and the whitespace between tags are all kept as provided. A value is sent as it was written, a comma or a space inside a string included.
 > - A key that appears more than once in `JSON` data is reported, since only its last occurrence survives parsing.
-> - A `GraphQL` document is recognized as well, whether it arrives on its own or inside the `JSON` envelope a client sends. What is tested is the argument inside the document rather than the document around it: a payload appended to the whole query lands past its last brace and only makes it invalid. A document sent on its own is given the `application/graphql` content type.
+> - Every value of a `JSON` body is tested on its own - each member of an object and each element of an array, at any depth - and is reported under its path: `user.host`, `hosts[1]`, or `[1].addr` for an element of a body that is itself an array. An empty value is tested as well, unless `--skip-empty` is given, and so is an empty `XML` element.
+> - An asterisk (`*`) inside a `JSON` value, a nested one or an array element included, marks that field alone for testing, and the requests sent carry the payload without the asterisk.
+> - Any other body - form data, a raw body or a `GraphQL` document - is sent as written as well, every space in its names and values kept.
+> - A `GraphQL` document is recognized as well, whether it arrives on its own or inside the `JSON` envelope a client sends. What is tested is the argument inside the document rather than the document around it: a payload appended to the whole query lands past its last brace and only makes it invalid. The argument's own value is what goes in front of the payload. A document whose arguments carry no string (e.g. `ping(count: 4)`) has no such place, and the payload follows the document. A document sent on its own is given the `application/graphql` content type.
 > - Where a client passes its argument in `variables` instead of writing it into the query, that value is an ordinary `JSON` member and is tested as one - reported under the path it sits at, such as `variables.host`.
+> - A `multipart/form-data` body is recognized by its parts, and its text fields are tested one by one, each reported under its own name; a part carrying a file (`filename=`) or a nested multipart body is sent as it is and never tested. Where no `Content-Type` is given, the body is sent as `multipart/form-data` with the boundary it is written with. An asterisk (`*`) inside a field's value marks that field alone for testing.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/POST/classic.php" --data="addr=127.0.0.1&name=test"
@@ -1759,6 +1778,8 @@ This option sets one or more custom cookie values to be included in the `Cookie`
 
 > [!NOTE]
 > - The cookie string should follow the standard format: `key1=value1; key2=value2`.
+> - Cookies the server sets are sent on with the following requests, after asking once whether to use them; one it sets again with a new value is sent with that value from then on. This includes a cookie set by a redirect, which goes on with the request the redirect asks for - a login that hands out its session on a `302` is followed with that session. A redirect to another host carries no cookie.
+> - A cookie given here is kept as given when the server sends another value for it, unless the answer to the question about it is yes (with `--batch`, it is kept). A cookie that is being tested - with `--level=2` or higher, named with `-p`, or carrying the `*` marker - is never replaced by the server's value. [`--drop-set-cookie`](https://github.com/commixproject/commix/wiki/Usage#ignore-set-cookie-headers) ignores what the server sets altogether.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/cookie/cookie(classic).php" --cookie="addr=127.0.0.1" --level=2
@@ -2211,10 +2232,11 @@ python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?
 ### Ignore connection timeouts
 Switch: `--ignore-timeouts`
 
-A request that does not answer in time ordinarily counts against the run and, often enough, ends it. This switch skips such a request instead and carries on, which suits a target that answers slowly or unevenly rather than one that is unreachable.
+During the tests, a request the target does not answer in time is sent again as many times as `--retries` allows, and then skipped. This switch skips it at once, without sending it again, which suits a target that answers slowly or unevenly rather than one that is unreachable.
 
 > [!NOTE]
 > - How many requests were dropped this way is said once, at the end of the run.
+> - A timeout on the first connection to the target still ends the run, with or without this switch.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" --ignore-timeouts
@@ -2534,7 +2556,7 @@ python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?
 ### Set number of retry failed connection attempts
 Option: `--retries=NUM`
 
-This option sets the maximum number of times commix will retry a failed connection attempt (default is `3`). Each retry is triggered only after a connection failure, not on normal timeouts. This feature helps improve scan resilience without restarting the entire process.
+This option sets how many times commix sends a request again when that request was not answered (default is `3`): a connection the target dropped, a timeout during the tests, or a gateway error (`502`, `503`, `504`). The count is per request. A `500` is the target's own answer and is not sent again, so a payload that makes the page fail runs once; neither is a request whose page arrived cut short, which is read as far as it arrived. A request that keeps timing out is skipped once the retries are spent, and the run carries on.
 
 It can be useful with:
 - Intermittent connectivity.
@@ -3115,7 +3137,7 @@ Option: `-p PARAMETER`
 
 This option allows you to limit the scanning and testing process to specific input parameters instead of scanning all parameters indiscriminately. By targeting only selected parameters, you can significantly reduce the scope of testing, save time, and minimize unnecessary noise in the results.
 
-Some parameters are left alone unless they are named here, because testing them says nothing about the application and usually costs the session: those holding an anti-CSRF token (`csrf`, `xsrf`, `token` or `nonce` in the name), those holding session or framework state (`PHPSESSID`, `JSESSIONID`, `ASP.NET_SessionId`, `__VIEWSTATE`, `__EVENTVALIDATION` and the like), and the cookies set by Google Analytics (`_ga`, `_gid`, `_gat`, `_gcl_au`, `__utm*`). Naming one of them here tests it anyway - the parameters skipped are only the ones nobody asked for.
+Some parameters are left alone unless they are named here, because testing them says nothing about the application and usually costs the session: those holding an anti-CSRF token (`csrf`, `xsrf`, `token` or `nonce` in the name), those holding session or framework state (`PHPSESSID`, `JSESSIONID`, `ASP.NET_SessionId`, `__VIEWSTATE`, `__EVENTVALIDATION` and the like), and the cookies set by Google Analytics (`_ga`, `_gid`, `_gat`, `_gcl_au`, `__utm*`). Naming one of them here tests it anyway - the parameters skipped are only the ones nobody asked for. The same holds for the fields of a `JSON`, `XML`, `GraphQL` or multipart body: what decides is the field's own name, never its value, so a field whose value merely mentions a token is tested like any other.
 
 > [!NOTE]
 > - Multiple parameters can be specified as a comma-separated list.
@@ -3288,7 +3310,7 @@ Do you want commix to try again in case a dollar sign ('$') is being filtered (e
 [info] POST parameter 'addr' appears to be injectable via results-based classic command injection technique.
 ```
 
-It is not asked where the substitution is not the shell's to make - `cmd.exe` has no backtick, and an interpreter is handed a program rather than a shell line.
+It is not asked where the substitution is not the shell's to make - `cmd.exe` has no backtick, and an interpreter is handed a program rather than a shell line. What any of these retries switches to belongs to the parameter it was taken on: the next parameter is tested from the plain space and `$( )` again, unless the script was named with `--tamper`.
 
 > [!NOTE]
 > - Combinations that would corrupt each other's output are rejected up front, with a message naming both scripts.
@@ -3382,7 +3404,7 @@ Given on its own it covers every language that is supported - currently `php`, `
 > [!NOTE]
 > - Every technique reaches the code injection sink, so `--eval` on its own tests all of them - results-based and blind code injection - and the out-of-band channel carries whichever sink it is given too.
 > - Naming none probes each supported language in turn, stopping at the first that answers, because nothing the target says identifies which language is evaluating the string. Where the heuristic recognises one, the techniques that follow speak that one rather than searching again - so the cost of the sweep is paid once, in the heuristic, and not again per technique.
-> - When the heuristic test sees a parameter reaching such a function and this switch was not given, commix says so and asks whether to test for it; answering no carries on with the command injection tests.
+> - When the heuristic test sees a parameter reaching such a function and this switch was not given, commix says so and asks whether to test for it; answering no carries on with the command injection tests. Answering yes tests that parameter for code injection, and any later one the heuristic sees reaching such a function too, without asking again; every other parameter is still tested for command injection.
 > - A shell reads a command substitution the same way an evaluated language does, so a parameter that only reaches a shell can still answer a code injection payload. Where the parameter proves injectable and nothing identified an evaluation sink, commix says so and suggests re-running without the switch, which tells the two apart.
 > - `--technique="e"` selected this before the switch existed; it is no longer accepted, and this switch replaces it.
 > - Some [tamper scripts](https://github.com/commixproject/commix/wiki/Usage#available-tamper-scripts) apply to an evaluation sink alone, rewriting the function a payload calls rather than the command it runs - `phphexname`, `phpconcat` and `phpserverheaders` for `PHP`, `pyhexname` for `Python`. They are skipped where the sink is a shell.
@@ -3979,8 +4001,7 @@ python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?
 
 **PoC:** once the point is confirmed, the interactive shell starts in `os_shell` mode - a scripted `whoami` then `quit` through it shows the prompt and a command actually running:
 ```text
-[info] Enabling the command shell.
-Command shell (type '?' for help)
+[info] Enabling the command shell (type '?' for help).
 [info] Selected (default) mode: 'os_shell'.
 commix(os_shell) >
 Execution output: 'www-data'
@@ -4688,7 +4709,7 @@ a real `ping`):** `addr` and `count` both read as dynamic - `count` is the one o
 actually reaches the shell, and is confirmed:
 
 ```text
-[warning] Target URL content is not stable (i.e. content differs). Page comparison is based on a sequence matcher, with the parts that move on their own left out. If no dynamic nor injectable parameter is detected, or in case of junk results, give it a go with the switch '--text-only'.
+[warning] Target URL content is not stable (i.e. content differs). Page comparison is based on a sequence matcher, with the parts that move on their own left out. If no dynamic nor injectable parameter is detected, or in case of junk results, give it a go with the switch '--text-only', name what a true answer shows with '--string', or, where the target answers with a page of its own at random, have that page asked again with '--retry-on'.
 [info] Testing if GET parameter 'addr' is dynamic.
 [info] GET parameter 'addr' appears to be dynamic.
 [warning] GET parameter 'addr' does not seem to be injectable.

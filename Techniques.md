@@ -200,13 +200,14 @@ Only `&`, `&&`, `|` and `||` chain a command in cmd.exe. `;`, a newline and Ctrl
 separators are not tried against a Windows target at all - what they would produce is another
 argument of the target's own command, not a command of ours.
 
-A page is read back the way a browser reads one, with the entities it carries resolved - which is
-what makes a marker findable where the target escaped the payload on its way into the page. A
-per-cent escape is read the same way, except where reading one would reach into a marker: an output
-ending in `%` and a marker beginning `EF` would otherwise be read as the single byte `%EF` stands
-for, leaving no marker to be found and the command reported as one that printed nothing. Read that
-way only when the marker survives it, a per-cent sign a command printed comes back as the character
-it printed.
+The output is taken from the page as it arrived, and read the way a browser shows it: the entities
+it carries are resolved once, and nothing else is changed - a `%25`, a `%20` or a `\/` the command
+printed comes back as it printed it (a `\/` inside a `JSON` answer is read as the `/` it stands for).
+Only where the markers cannot be found in the page as it arrived - the target escaped the payload on
+its way into the page - is the page read with its entities and per-cent escapes resolved first, and
+then never so far as to reach into a marker: an output ending in `%` and a marker beginning `EF`
+would otherwise be read as the single byte `%EF` stands for, leaving no marker to be found and the
+command reported as one that printed nothing.
 
 #### 2. Dynamic Code Evaluation
 
@@ -327,7 +328,7 @@ In **blind command injection** scenarios, the target server executes the injecte
 
 A results-based or dynamic-code finding is confirmed by an echoed value - the target's own response carries back exactly what was asked for, and nothing further is needed. Neither does a file-based or an out-of-band one: a six-character tag this run invented, written to a file and then fetched out of the web root, or a hostname only this run knows being resolved, is not something a target produces without having run the command. What is left rests on inference alone - boolean-based, time-based, and the tempfile-based fallback, whose file is read back by a command of its own and weighed as a page because there is no URL to fetch it through - and any of those can occasionally answer yes to a question that was never really being asked: a slow backend read as a deliberate delay, or a page that happens to vary with what was sent rather than with whether it ran.
 
-Once detection has gone through every applicable technique for a parameter, and every technique that came back positive for it is one of those three, commix asks the injection point as a whole the same kind of question its own detection already asks of each payload: a short run of known true and false relationships that a real injection answers consistently and a coincidence does not - said once, as `Checking if the injection point on <parameter> is a false positive`, rather than once per technique. Failing this one last check drops the parameter back to *not injectable*, even where an earlier technique appeared to confirm it; passing it is what the `[y/N]` prompt to keep testing other parameters is answering for.
+Once detection has gone through every applicable technique for a parameter, and every technique that came back positive for it is boolean-based or time-based, commix asks the injection point as a whole the same kind of question its own detection already asks of each payload - said once, as `Checking if the injection point on <parameter> is a false positive`, rather than once per technique. A boolean-based finding is asked three more true and false questions it has not been asked before, and every one has to come back the way it was asked: a page that refuses at random, taken for one of the two answers, agrees with a few of them by chance and not with all. A time-based finding is asked a short run of known true and false relationships that a real delay answers consistently and a slow backend does not. One technique that passes is enough for the parameter; failing drops it back to *not injectable*, even where an earlier technique appeared to confirm it; passing it is what the `[y/N]` prompt to keep testing other parameters is answering for. A boolean-based finding read through an answer named with `--string`, `--not-string`, `--regexp` or `--code` is not asked again.
 
 ### Commix supports the following blind injection techniques:
 
@@ -401,16 +402,22 @@ Where the automatic reading is not enough, say what a true answer looks like:
 >   output. `--retry-on` names a transient page that should simply be asked again. Two cases are not caught:
 >   true and false pages that share little with each other, and an error rendered inside the site's own
 >   template, which looks like an answer.
+> - Once the target has answered inconsistently - a question that read as neither answer, or a boolean finding
+>   taken back as a false positive - every byte found from then on is asked for again by name, the other way
+>   round ("is it not this one?"), by a vote of three. A byte that does not hold is read again, and one that
+>   never does is marked `?` rather than printed as though it had been read. The length of the output is not
+>   asked again this way.
 >   Which of the two answers a page is comes from the text only one of them holds, taken where the two pages
 >   the oracle was taught on disagree: a notice or a banner that appears on every page after that does not turn
 >   a true answer into a false one. Where the two disagree in more than eight places, or over a stretch longer than
 >   twenty thousand characters, there is no such text and the answer is read from how much each page resembles
 >   the response instead.
-> - A finding on `|` cannot read output back while the commands are written with backticks: the length of the
->   output can be measured, but no byte of it can. Such a finding is not read from, and it is not given up on
->   either. It is set aside while the passes still ahead look for a boundary that can carry the retrieval, and a
->   readable one found there replaces it. Where none is found it stands, and commix says that command execution
->   was confirmed but output retrieval is unavailable through it, rather than printing `?` for every byte.
+> - A finding on `|` with the commands written with backticks proves execution on every target, but reads output
+>   back only on some. Such a finding is set aside while the passes still ahead look for a boundary that is known to
+>   carry the retrieval, and a readable one found there replaces it. Where none is found it stands, and the first
+>   time output is asked for, one character with a known answer is asked through it first. If that character comes
+>   back, the output is read as on any other boundary. If not, commix says that command execution was confirmed but
+>   the output cannot be retrieved through it, and asks nothing more, rather than printing `?` for every byte.
 >   Backticks asked for with `--tamper=backticks` are kept as given; such a finding is still set aside while the
 >   passes ahead look for a separator that carries the retrieval through them.
 > - A named answer is applied as given, to every page. A page from something in front of the target - an
@@ -418,9 +425,10 @@ Where the automatic reading is not enough, say what a true answer looks like:
 >   true where the page carries that status, so a byte or a length can come back wrong without being marked.
 >   `--retry-on` names such a page, so the question is asked again instead. Without a named answer the same
 >   page is read as no answer, as above.
-> - `--code` compares the status of the answers the target serves. Where the false answer comes back as an HTTP
->   error status, list that status in `--ignore-code` as well (for example `--code=200 --ignore-code=500`);
->   otherwise it is not read as an answer and the parameter is not found.
+> - `--code` compares the status of the answers the target serves, an HTTP error status included: a false answer
+>   that comes back as a `500` is read by its status like any other (for example `--code=200`).
+> - Without a named answer the pages are compared, not their status. Where the two answers differ by their status
+>   alone, the parameter is not found that way, and commix says so once, naming the status to give with `--code`.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/POST/blind.php" --data="addr=127.0.0.1" --technique=b

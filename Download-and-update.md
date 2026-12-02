@@ -27,15 +27,27 @@ If you cloned the repository **using `Git`**, you can update commix at any time 
 $ python commix.py --update
 ```
 
-This will pull and apply the latest updates directly from the official repository.
+This fetches the latest revision from the official repository and moves the clone forward to it.
 
 > [!NOTE]
 > - The update is applied to the directory commix is installed in, whichever directory you happen to
 >   run it from.
-> - Files that git tracks are restored to the repository's own copies before pulling, so local edits
->   to commix's own source are lost. Anything else you keep in that directory is left untouched.
-> - Where the update cannot be completed - no `git` on the system, no network, or a repository that
->   has diverged from the official one - commix says why rather than reporting success.
+> - Local changes are never discarded. If any file git tracks differs from the installed revision
+>   (edited, staged, deleted or renamed), the update is not applied and commix names the files:
+>   commit or stash them first. Files git does not track are left untouched; an update that would
+>   overwrite one of them is not applied either.
+> - Only a fast-forward is applied. A clone with commits of its own that the official repository
+>   does not have is not updated, and commix says how many there are.
+> - Where the update cannot be completed - no `git` on the system, no network, an interrupted
+>   download - commix says why and that nothing was changed, and exits with a non-zero status. An
+>   update that stopped part-way names the previous revision and the `git reset --keep` command
+>   that returns to it.
+> - The result is checked against the revision the clone now holds, and the version it reports is
+>   read back from the updated files.
+> - A copy that is not a git clone, such as an extracted archive, is not changed: `--update` says
+>   whether a newer version exists and where to download it.
+> - At the start of a run, a clone older than the official version is told so; nothing is applied
+>   until `--update` is asked for. `--offline` skips this check.
 > - A copy that has gone more than 180 days without one says so at the end of a run, naming how long
 >   it has been. It is read off the files on disk rather than asked of anything, so a run that never
 >   reaches the network still knows.
