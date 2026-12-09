@@ -193,7 +193,7 @@ the single request that brings it back.
 }
 ```
 
-A run over several targets - a bulk file, a proxy log, a sitemap or a crawl - carries one such
+A run over several targets - a sitemap or a crawl (a bulk file or a proxy log on the command line) - carries one such
 object per target under `targets`, with `started`, `status`, `finished` and `requests` standing for
 the run as a whole. A run over one target keeps the flat shape above.
 
@@ -215,6 +215,7 @@ from one that reached it and found nothing - both end with no findings.
 | `terminated` | `/scan/<id>/stop` ended it, and it wrote down what it had. |
 | `failed` | It ended on an error - `data` carries which. |
 | `killed` | `/scan/<id>/kill` ended the process outright, so it wrote nothing further. |
+| `interrupted` | No process of this server is running it, yet its report still says it was going: the server it ran under ended before it could finish. |
 
 Stopping is worth preferring to killing: a stopped scan is asked to end and finishes its report
 first, while a killed one is gone before it can.
@@ -324,6 +325,12 @@ runs a command here, `-c` reads a file here and `--save` writes one, `--preproce
 and `--wizard` asks questions nobody is there to answer. `--smoke-test`, `--list-tampers` and
 `--dependencies` are refused too, each for the same reason: not being a scan at all. A token for
 scanning somebody else's machine does not carry the right to run things on this one.
+> - So is every option that reads, writes or sends a file of this host: `-s`, `-t`, `--har`,
+`--results-file`, `-l`, `-m`, `-r`, `--second-req`, `--safe-req`, `--load-cookies`, `--live-cookies`,
+`--auth-file`, `--proxy-file`, `--file-write` and `--msf-path`. `--openapi` is taken as a URL only.
+A task read back from an older server is checked again when it is started.
+> - A switch takes a JSON `true` or `false`; a string such as `"false"` is refused rather than
+run as set.
 > - `--report-json`, `--output-dir` and `--batch` are settled by the server for every task, and
 setting them is refused rather than quietly overridden, so that what a task says it was given is
 what it was run with.
@@ -331,5 +338,7 @@ what it was run with.
 than kept, because the running scan cannot be reached by it.
 > - Tasks outlive the server. One restarted over the same `--tasks-dir` reads them back, so a task
 id still answers for what its run found and said.
+> - Stopped with Ctrl-C or SIGTERM, the server asks each running scan to stop and write its report,
+and kills only one that has not ended within a few seconds.
 > - A scan is always run with [`--batch`](https://github.com/commixproject/commix/wiki/Usage#act-in-non-interactive-mode): there is nobody at the other end to answer a question.
 > - `report_json` and `output_dir` are settled by the server, and setting them has no effect.

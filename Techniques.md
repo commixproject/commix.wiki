@@ -440,6 +440,10 @@ python commix.py \
   --technique=b --string="<b>Host is up" --os-shell
 ```
 
+
+> [!NOTE]
+> - Before this technique compares pages, the parts of the target's page that move on their own are measured (about half a second per target), unless `--string`, `--not-string`, `--regexp` or `--code` already names what an answer looks like. The "keep testing the others?" question follows each new finding.
+
 #### 2. Time-Based Technique (Blind)
 
 This method involves injecting **delay-inducing commands** (e.g., `sleep`, `timeout`) and measuring the **server's response time**.

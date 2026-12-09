@@ -775,6 +775,9 @@ the HAR file itself holds each one as a structured entry:
 ```
 
 > [!NOTE]
+> - The file is written however the run ends: after its results, and also when it stops early, reaches `--time-limit`, is ended with SIGTERM or is quit from the interrupt menu. It is replaced whole each time, never left half written.
+
+> [!NOTE]
 > - The file is written when the run ends, and it holds the payloads that were sent - store it as securely as the textual log.
 > - A response body that is not text (an image, or a page in another encoding) is stored base64-encoded, so that what the target returned can still be reproduced from the file.
 > - The two headers the HTTP client fills in for itself, `Host` and `Content-Length`, are recorded with the request even though commix does not set them, because a replay needs them.
@@ -941,6 +944,9 @@ stopping point:
 [07:59:49] [critical] Reached the specified time limit of 3.0 second(s).
 ```
 
+> [!NOTE]
+> - Reaching the limit always ends the run with "Reached the specified time limit of N second(s).", and what was found until then is written to the report.
+
 ### Act in non-interactive mode
 Switch: `--batch`
 
@@ -1077,6 +1083,9 @@ GET parameter 'addr' is vulnerable. Do you want to keep testing the others (if a
 Do you want to exploit this injection point? [Y/n] N
 ```
 
+> [!NOTE]
+> - An item without `=` continues the answer before it, so an answer can hold a comma (`--answers="custom directories=/a,/b"`).
+
 ### Abort data retrieval on empty results
 Switch: `--abort-on-empty`
 
@@ -1169,6 +1178,8 @@ a random `User-Agent` is fetched, and, because of the level, the header itself i
 > [!NOTE]
 > - The file is an ordinary INI file and can be written or edited by hand; an option name it carries that this version does not have is reported and ignored, rather than ending the run.
 > - A value that is merely the option's own default carries nothing, so editing a profile down to the few lines that matter is enough.
+> - A value given on the command line wins even where it is the option's default: `--delay=0` overrides a profile's `delay = 2`.
+> - The file is read as UTF-8, as `--save` writes it, with or without a byte-order mark; one in another encoding is refused with "Unable to read the configuration file".
 
 > **Note**: Most applications never show them. A command run through `exec()` or `shell_exec()` gives back what it printed on standard output, while the shell's diagnostics go to the server's error log - so these messages reach the page only where the application redirects them into its output, or where the language itself reports the failure.
 
@@ -1216,6 +1227,9 @@ Parameter: addr (GET)
  * Payload: 127.0.0.1;echo ANNHDX >/var/www/commix-testbed.com/public_html/ANNHDX.txt;
 ```
 
+> [!NOTE]
+> - A value that carries more than one `*` marker (e.g. `?a=*x*`) is tested once per marker, each place named after its parameter and position (`a#1`, `a#2`), the way markers in the path are named `#1`, `#2`.
+
 ### Reload target URL (on each request)
 Switch: `--url-reload`
 
@@ -1261,6 +1275,9 @@ python commix.py -l run.har
 [info] Parsing target using the 'run.har' file.
 [info] GET parameter 'addr' appears to be injectable via results-based classic command injection technique.
 ```
+
+> [!NOTE]
+> - A HAR entry whose form is given as `postData.params` only is sent with that form as its body; a multipart body given that way cannot be rebuilt, and commix says so.
 
 ### Load multiple targets enlisted in a file
 Option: `-m BULKFILE`
@@ -1316,6 +1333,9 @@ request is parsed back into a target and tested exactly as `--url` would:
 [08:10:37] [info] GET parameter 'addr' appears to be injectable via results-based classic command injection technique.
 ```
 
+> [!NOTE]
+> - The body is sent as the file holds it: its own line endings, and for JSON its own layout.
+
 ### Crawl website starting from target URL
 Option: `--crawl=CRAWLDEPTH`
 
@@ -1324,6 +1344,8 @@ This option automatically crawls the target website starting from the specified 
 > [!NOTE]
 > - Higher crawl depths can significantly increase scan duration and server load.
 > - Use option `--crawl-exclude` to optimize crawling and avoid irrelevant pages.
+> - Each depth follows the links found at the one before: `--crawl=2` reaches the pages linked from the pages the target URL links to.
+> - Only links and form actions on the target's own host are followed; a link's escapes (`%26`, `%2F`) are kept as written.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" --crawl=2
@@ -1351,6 +1373,7 @@ python commix.py --url="http://commix-testbed/" --crawl=2 --crawl-exclude="GET"
 > [!NOTE]
 > - This option requires `--crawl` to also be given; on its own it is refused with "The
 >   '--crawl-exclude' option requires usage of the '--crawl' option."
+> - It applies to form actions (`--forms`), to endpoints mined from scripts (`--mine-endpoints`) and to the addresses a sitemap lists, as it does to links.
 
 **PoC:** excluding paths matching `GET` drops every link
 under `/scenarios/regular/GET/` from the crawl, cutting the depth-1 total from the 78 seen without
@@ -1435,6 +1458,10 @@ This option allows commix to efficiently gather all URLs listed in the `sitemap.
 python commix.py -x http://www.target.com/sitemap.xml
 ```
 
+> [!NOTE]
+> - Only the addresses on the sitemap's own host are kept, and `--scope` applies to them as it does to crawled links; a nested sitemap on another host is not followed. An address is read with its XML escapes decoded (`&amp;` as `&`), and the sitemap is requested once.
+> - With `--crawl`, `sitemap.xml` is looked for at the site's root, and what it lists is tested along with what the crawl finds.
+
 ### Derive targets from an OpenAPI (Swagger) description
 Option: `--openapi=OPENAPIFILE`
 
@@ -1452,6 +1479,8 @@ python commix.py --openapi="http://commix-testbed/scenarios/discovery/openapi.js
 > - An operation that cannot be built into a request is skipped with a word about why, so a partial or loose description still yields what it can.
 > - Operations answering to a method that changes state (`POST`, `PUT`, `PATCH`, `DELETE`) are counted and reported before the scan starts, because testing them may create, alter or remove data on the target.
 > - A description that declares authentication is pointed out when nothing was given to authenticate with, since every request would otherwise be refused.
+> - The description is fetched the way the run sends its requests: through `--proxy` (or Tor), with its TLS handling, `--cookie`, `-H` headers and credentials, and with the `User-Agent` `--random-agent` or `--mobile` settles (kept for the first target). Through an HTTP proxy, an HTTPS description is asked for under its own host name. The request is recorded in the `--har` file; it is not counted among the scan's requests.
+> - A Swagger 2 description without `schemes` is targeted over the scheme it was fetched with (`https` where that is not known, as for a local file). `--scope` selects among the operations.
 
 ### Set the base URL of a host-less description
 Option: `--openapi-base=OPENAPIBASE`
@@ -1534,6 +1563,9 @@ field of the body is confirmed injectable:
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/POST/classic_graphql.php" --data='query { ping(host: "127.0.0.1") }'
 ```
+
+> [!NOTE]
+> - XML attribute values are tested as parameters of their own, named `element@attribute` (namespace declarations are not); `-p` and `--skip` name one either way (`-p addr@id` or `-p id`). In JSON, GraphQL, XML and multipart values, the text around a `*` marker reaches the target once, on its own side of the payload.
 
 ### `Host` HTTP header
 Option: `--host=HOST`
@@ -1641,6 +1673,9 @@ Parameter: user-agent (HTTP Header)
  * Payload: Mozilla/5.0';echo BFDUHA >/var/www/commix-testbed.com/public_html/BFDUHA.txt;'
 ```
 
+> [!NOTE]
+> - A header value carrying more than one `*` marker is tested once per marker, the places named after the header (e.g. `user-agent#2`, selectable with `-p user-agent#2`). A value that cannot be sent as Latin-1 (e.g. from a tamper script) goes out as UTF-8.
+
 ### Use random `User-Agent` HTTP header
 Switch: `--random-agent`
 
@@ -1707,6 +1742,9 @@ Parameter: addr (GET)
  * Type: Classic command injection
  * Payload: 127.0.0.1;echo GWPKWP$((65+98))$(echo GWPKWP)GWPKWP;
 ```
+
+> [!NOTE]
+> - The character splits the query and the POST data alike, wherever it appears.
 
 ### Set the encoding a parameter's value is carried in
 Option: `--param-encoding=ENCODING`
@@ -1807,6 +1845,9 @@ Parameter: addr (Cookie)
  * Type: Blind command injection
  * Payload: 127.0.0.1;echo YJUPNQ >/var/www/html/YJUPNQ.txt;
 ```
+
+> [!NOTE]
+> - Payloads put in a cookie are URL-encoded after one question per target, answered `no` by default on an `.aspx` target (ASP.NET reads cookie values undecoded) and `yes` otherwise; it is not asked with `--skip-urlencode`.
 
 ### Load cookies from a file
 Option: `--load-cookies=LOAD_COOKIES`
@@ -2130,6 +2171,9 @@ testing a page that was never there:
 [critical] Aborting due to detected HTTP code '404'.
 ```
 
+> [!NOTE]
+> - The code is also matched against a redirect the answer was reached through (e.g. `--abort-code=302` stops a run whose session expired and is sent to a login page).
+
 ### Set HTTP status code(s) to ignore
 Option: `--ignore-code=IGNORE_CODES`
 
@@ -2145,6 +2189,9 @@ Only the codes given here are ignored. A code met during the scan is reported on
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/stateful/error_codes.php?addr=127.0.0.1" --ignore-code=500
 ```
+
+> [!NOTE]
+> - Given more than once, every code is kept (`--ignore-code=401 --ignore-code=500`).
 
 ### Force HTTPS usage
 Switch: `--force-ssl`
@@ -2182,6 +2229,10 @@ This option reads a list of proxies, one per line, and sends the run's requests 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" --proxy-file="/tmp/proxies.txt"
 ```
+
+> [!NOTE]
+> - An entry that refuses the connection or cannot be reached is replaced by the next untried one, within `--retries` (verified with HTTP proxies; HTTPS and SOCKS proxies not yet).
+> - Each proxy is sent its own credentials only, including the one a tunnelled HTTPS request moves on to.
 
 ### Set how often the proxy changes
 Option: `--proxy-freq=NUM`
@@ -2229,6 +2280,9 @@ This option disables automatic following of HTTP redirects during the scanning p
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" --ignore-redirects
 ```
 
+> [!NOTE]
+> - A redirect that is not followed - this switch, or the question answered `N` - is read as the answer, its body included.
+
 ### Ignore connection timeouts
 Switch: `--ignore-timeouts`
 
@@ -2254,6 +2308,9 @@ This option gives a fresh random value to the named parameters on every request,
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" --randomize="req_id"
 ```
 
+> [!NOTE]
+> - JSON, XML and multipart fields are refreshed too. The values to draw from can be listed: `--randomize="id=1,2,3;page=a,b"`.
+
 ### Retry a request on matching content
 Option: `--retry-on=REGEXP`
 
@@ -2266,6 +2323,9 @@ Anchor the expression to where the answer is printed rather than to its words al
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/stateful/flaky.php?addr=127.0.0.1" --retry-on="<b>Service temporarily"
 ```
+
+> [!NOTE]
+> - A page served with an error status (e.g. `403`, `429`) is matched as well.
 
 ### Process the request on its way out, and the response on its way back
 Options: `--preprocess=SCRIPT`, `--postprocess=SCRIPT`
@@ -2385,7 +2445,8 @@ A target that checks an anti-CSRF token rejects every payload before it reaches 
 
 > [!NOTE]
 > - Where the option is not given, a parameter whose name looks like a token's is noticed and offered.
-> - The page the token is read from is the target itself unless `--csrf-url` says otherwise.
+> - The page the token is read from is the target itself, as given and without any payload, unless `--csrf-url` says otherwise.
+> - A name that the request does not carry - in the query, the body, a cookie or a header - is refused before anything is sent, since no request would ever carry a fresh token.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/stateful/csrf.php" --data="addr=127.0.0.1&csrf_token=aaaa" --csrf-token="csrf_token"
@@ -2409,6 +2470,9 @@ is confirmed injectable:
 >   `[critical] The anti-CSRF token 'csrf_token' cannot be found at 'http://localhost:8081/'.` -
 >   discarding the three techniques already confirmed. Skipping the file-based technique, as above,
 >   avoids it.
+
+> [!NOTE]
+> - The token is also refreshed where it travels in a header (e.g. `-H "X-CSRF-Token: ..."`) or in a JSON body. Under `--batch` the offer to refresh a parameter that looks like a token is answered by `--answers` (no by default).
 
 ### Set the page the anti-CSRF token is read from
 Option: `--csrf-url=URL`
@@ -2507,6 +2571,9 @@ arrives glued to a literal `%20` and fails to run:
 GET /scenarios/stateful/unencoded.php?addr=GUZ;echo${IFS}UUXZCS... HTTP/1.1
 [info] GET parameter 'addr' appears to be injectable via results-based classic command injection technique.
 ```
+
+> [!NOTE]
+> - On a URL-encoded form the payloads go unencoded while the form's Content-Type is kept; commix says so once, since the target's form parser then reads a payload's `&`, `+` or `%` as its own.
 
 ### Skip safe encoding of payload data for SOAP/XML
 Switch: `--skip-xmlencode`
@@ -2908,6 +2975,9 @@ python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?
 [info] The file has been successfully created in remote directory: '/tmp/remote.txt'.
 ```
 
+> [!NOTE]
+> - The written file is checked by its size on the target against the local one, and a difference is reported. Line endings are kept as the local file has them.
+
 ### Set absolute target path for file write or upload 
 Option: `--file-dest=FILE`
 
@@ -3162,6 +3232,9 @@ python commix.py --url="http://commix-testbed/scenarios/regular/GET/multiple_par
 [info] GET parameter 'count' appears to be injectable via results-based classic command injection technique.
 ```
 
+> [!NOTE]
+> - Names are matched as written or URL-decoded; a header can be named by any of its names (`ua`, `user-agent`) in any case, the places of a marked one included (`-p ua#2`), and naming one asks for the level that tests it, as naming a cookie's own parameter does. Lists may be separated by `,`, `;` or `|`. The places of a value with several markers are named `a#1`, `a#2`, and `-p a#2` tests one of them.
+
 ### Skip testing specified parameter(s)
 Option: `--skip=PARAMS`
 
@@ -3182,6 +3255,10 @@ python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?
 [info] Skipping POST parameter 'test'.
 [info] Setting POST parameter 'id' for tests.
 ```
+
+> [!NOTE]
+> - Given more than once, every value is kept (`--skip=a --skip=b`). A name given to both `-p` and `--skip` is refused, spaces in the lists included.
+> - A place marked with `*` is left out when `--skip` names it: of `?addr=*127.0.0.1*`, `--skip=addr#1` tests `addr#2` alone, and `--skip=addr` leaves out both. A marked header is named by any of its names here too (`--skip=ua#1`).
 
 ### Exclude parameters from testing by name
 Option: `--param-exclude=REGEXP`
@@ -3205,6 +3282,9 @@ python commix.py --url="http://commix-testbed/scenarios/regular/GET/multiple_par
 ```text
 [info] Skipping the parameter 'count', excluded with '--param-exclude'.
 ```
+
+> [!NOTE]
+> - In a plain list of names, spaces around the commas are ignored (`--param-exclude="id, name"`).
 
 ### Select testable parameters by place
 Option: `--param-filter=PLACE`
@@ -3332,6 +3412,9 @@ python commix.py --url="http://commix-testbed/scenarios/filters/no_space.php" --
 ```text
 [info] POST parameter 'addr' appears to be injectable via time-based blind command injection technique.
 ```
+
+> [!NOTE]
+> - A tamper script that cannot be imported ends the run with its error. Lists may be separated by `,`, `;` or `|`.
 
 ### Select technique(s) to use during testing
 Option: `--technique=TECH`
@@ -3990,6 +4073,9 @@ python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?
 Execution output: 'Linux b43589606d43 6.12.76-linuxkit #1 SMP Fri Apr 17 14:56:37 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux'
 ```
 
+> [!NOTE]
+> - The command is run every time, also where an earlier run stored its output; enumeration and file reads resumed from the session say that they were.
+
 ### Prompt for an interactive command shell
 Switch: `--os-shell`
 
@@ -4478,6 +4564,7 @@ What is found is added to the target and tested like any parameter the URL carri
 > [!NOTE]
 > - The candidate list is `data/txt/common-parameters.txt`, ordered by how often the value behind a name is handed to a shell rather than by how common the name is.
 > - Nothing is said where nothing is found.
+> - With `--data`, every probe carries the body as given. Where the body is a form (`name=value` pairs), the names are tried in it first and those the target answers to are added to it; the query is tried after, for the rest. Other body formats (JSON, XML, multipart, GraphQL) are mined in the query only.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/discovery/hidden_param.php" --mine-params
@@ -5203,6 +5290,9 @@ python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?
 [info] Setting GET parameter 'addr' for tests.
 ```
 
+
+> [!NOTE]
+> - Without it, the result of the protection check is kept in the session: a resumed run does not send the probe again, and an evasion already agreed to is applied without asking.
 
 ### Run in offline mode
 Switch: `--offline`
