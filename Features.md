@@ -18,7 +18,7 @@ Features implemented in commix include:
 ## Fingerprint and enumeration features
 
 * **Wide back-end support** - PHP, Python, Perl, Ruby, ASP.NET, JSP and CGI
-* Active fingerprint of the **target operating system**, settled before a payload meant for one platform is ever sent to the other
+* Active fingerprint of the **target operating system** from the target's own answer to a probe of each shell, with a server banner used only to decide which is tried first
 * Retrieve the **current user** (`--current-user`), **hostname** (`--hostname`), whether it has **root** (`--is-root`) or **administrative** (`--is-admin`) privileges, **detailed system information** (`--sys-info`), and the installed **PowerShell version** (`--ps-version`)
 * Enumerate **user accounts** (`--users`) and **password hashes** (`--passwords`), with a dictionary attack offered automatically against any hash it can compute (MD5-crypt, SHA-256/512-crypt)
 * Retrieve **detailed privilege information** (`--privileges`)

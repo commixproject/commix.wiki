@@ -280,6 +280,8 @@ is rather than as two. Only the newlines an output ends with come off, the way a
 substitution drops them - so an output ending in a CRLF hands back the carriage return that break
 left behind, the same as an output ending in one on its own does.
 
+On a Windows target the results-based technique keeps the line breaks of a multi-line command such as `dir`, blank lines included, when the injection point is reached through `&` or `&&`. Under a pipe or an empty separator the output is still joined onto one line and blank lines are dropped, because the command is read through `for /f`; this is a limitation of those separators on Windows, not a setting.
+
 This technique blends command injection with aspects of code injection, and when exploited successfully, can offer the attacker significant control over the target system.
 
 When successfully exploited, dynamic code evaluation vulnerabilities can provide attackers with a powerful foothold on the target system, often leading to remote code execution (RCE) and full compromise, depending on the environment’s configuration and security controls.
@@ -328,7 +330,9 @@ In **blind command injection** scenarios, the target server executes the injecte
 
 A results-based or dynamic-code finding is confirmed by an echoed value - the target's own response carries back exactly what was asked for, and nothing further is needed. Neither does a file-based or an out-of-band one: a six-character tag this run invented, written to a file and then fetched out of the web root, or a hostname only this run knows being resolved, is not something a target produces without having run the command. What is left rests on inference alone - boolean-based, time-based, and the tempfile-based fallback, whose file is read back by a command of its own and weighed as a page because there is no URL to fetch it through - and any of those can occasionally answer yes to a question that was never really being asked: a slow backend read as a deliberate delay, or a page that happens to vary with what was sent rather than with whether it ran.
 
-Once detection has gone through every applicable technique for a parameter, and every technique that came back positive for it is boolean-based or time-based, commix asks the injection point as a whole the same kind of question its own detection already asks of each payload - said once, as `Checking if the injection point on <parameter> is a false positive`, rather than once per technique. A boolean-based finding is asked three more true and false questions it has not been asked before, and every one has to come back the way it was asked: a page that refuses at random, taken for one of the two answers, agrees with a few of them by chance and not with all. A time-based finding is asked a short run of known true and false relationships that a real delay answers consistently and a slow backend does not. One technique that passes is enough for the parameter; failing drops it back to *not injectable*, even where an earlier technique appeared to confirm it; passing it is what the `[y/N]` prompt to keep testing other parameters is answering for. A boolean-based finding read through an answer named with `--string`, `--not-string`, `--regexp` or `--code` is not asked again.
+Once detection has gone through every applicable technique for a parameter, and every technique that came back positive for it is boolean-based or time-based, commix asks the injection point as a whole the same kind of question its own detection already asks of each payload - said once, as `Checking if the injection point on <parameter> is a false positive`, rather than once per technique. A boolean-based finding is asked three more true and false questions it has not been asked before, and every one has to come back the way it was asked: a page that refuses at random, taken for one of the two answers, agrees with a few of them by chance and not with all. A time-based finding is asked a short run of known true and false relationships that a real delay answers consistently and a slow backend does not. One technique that passes is enough for the parameter; failing drops it back to *not injectable*, even where an earlier technique appeared to confirm it; passing it is what the `[y/N]` prompt to keep testing other parameters is answering for. A finding taken back this way is also removed from the session file, so a later run does not resume it. A boolean-based finding read through an answer named with `--string`, `--not-string`, `--regexp` or `--code` is not asked again. A tempfile-based finding whose created file was read back through the page, rather than timed, is asked again the same way a boolean-based one is.
+
+Before any of that, each answer a boolean-based test reads is asked once more with the question written differently, and only the parts of the page that come back the same way are read as the answer from then on. A page that prints something derived from what it was sent - a digest or an avatar link built from the value - changes there with every wording, so that part is never taken for a command's answer. Where the answer sits on a line of its own beside such a part, that line alone is read, by whether it is there. Where the two share one line, the answer changes with the wording too and is turned down with it.
 
 ### Commix supports the following blind injection techniques:
 
@@ -466,6 +470,8 @@ a delay into a single bit of information.
 
 The comparison is evaluated inside shell arithmetic, so the payload needs no `if`/`then`/`fi` keywords and no operator beyond its own separator. 
 
+A payload chained with `|` ends on `cat>/dev/null||:` rather than on a bare `:`. A shell only has to wait for the last command of a pipeline, and ksh waits for nothing else: with `:` last, a target that reads only standard output (PHP's `shell_exec()`, for example) got its answer back while the `sleep` was still running, so no delay was ever seen. `cat` reads the pipe to its end, so the pipeline lasts as long as the `sleep`; anything the application appends after the parameter lands on the `:` behind `||`, which ignores it as before. The ending has no space and no `-`, so a tamper script that rewrites either has nothing extra to deal with. The same ending is used by the file-based and out-of-band payloads that use a pipe.
+
 ##### On Unix-like and on Windows targets
 
 cmd.exe has neither `sleep` nor arithmetic it can compare inline, so the same idea is expressed with
@@ -495,8 +501,23 @@ Two further details follow from cmd.exe's `IF`:
   output, compared the same way a fixed-width hex pair sorts as the byte it stands for. The hex form
   exists because `set` gives a raw, unescaped `^` in that output a second, corrupting pass of
   cmd.exe's own caret-escape handling - silent and consistent, not a flaky read - which hex digits,
-  carrying no such meaning to `cmd.exe`, are never subject to. `&&`, `|` and `||` still read through
-  PowerShell; the comparison is numeric either way.
+  carrying no such meaning to `cmd.exe`, are never subject to. Every separator reads through
+  `certutil`.
+
+On a payload chained with `|` or `||` the stages (write the output, hex-encode it, compare a byte)
+are run in turn through nested `for /f` loops instead of being joined with `&`, which a filter that
+lets only the pipe through would block. A nested loop runs once per line its command prints, so each
+stage is piped into an `echo` that hands over exactly one; the command itself is carried in hex in a
+small batch file that runs it once, so the second parse cmd.exe gives a pipe's right-hand side cannot
+alter its quotes, operators or brackets; and the byte is picked by the offset `certutil` writes at
+the start of each line. The tempfile-based payloads sequence their write and read the same way.
+
+Every other separator reads the same way, its stages joined with `&` instead: the command goes to the
+target in hex and is run from the batch file, so a command holding `)`, `^`, `%`, quotes or several
+lines reaches the shell as it was typed, and the byte is picked by its offset on every separator. The
+length of the output is the size of the file it was written to, so it counts the same bytes the
+characters are read from - a multi-line answer keeps its line breaks, the carriage returns dropped and
+the closing break left off, and is read to its end.
 
 ##### Against an evaluation sink (`--eval`)
 

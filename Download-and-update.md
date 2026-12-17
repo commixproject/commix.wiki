@@ -47,7 +47,8 @@ This fetches the latest revision from the official repository and moves the clon
 > - A copy that is not a git clone, such as an extracted archive, is not changed: `--update` says
 >   whether a newer version exists and where to download it.
 > - At the start of a run, a clone older than the official version is told so; nothing is applied
->   until `--update` is asked for. `--offline` skips this check.
+>   until `--update` is asked for. `--offline` skips this check. The check goes through `--proxy`
+>   or Tor as the run's own requests do, with the `--proxy-cred` credentials.
 > - A copy that has gone more than 180 days without one says so at the end of a run, naming how long
 >   it has been. It is read off the files on disk rather than asked of anything, so a run that never
 >   reaches the network still knows.

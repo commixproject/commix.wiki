@@ -92,8 +92,9 @@ Options:
     --proxy=PROXY       Use a proxy to connect to the target URL
                         ('(http|https|socks4|socks5)://address:port').
     --tor               Use the Tor network.
-    --tor-port=TOR_P..  Set Tor proxy port (Default: 8118).
-    --tor-type=TOR_T..  Set Tor proxy type (HTTP (default), SOCKS4 or SOCKS5).
+    --tor-port=TOR_P..  Set Tor proxy port (Default: 9050/9150, or 8123/8118
+                        for HTTP).
+    --tor-type=TOR_T..  Set Tor proxy type (HTTP, SOCKS4 or SOCKS5 (default)).
     --check-tor         Check to see if Tor is used properly.
     --auth-url=AUTH_..  Login panel URL.
     --auth-data=AUTH..  Login parameters and data.
@@ -630,6 +631,24 @@ This option allows you to load a previously saved session from a `.sqlite` file.
 >   techniques stored for it - what was found is checked again without paying for the others. A parameter with nothing
 >   stored is tested with every technique, whatever was found on another. `--technique` names a different set;
 >   `--flush-session` and `--ignore-session` test every technique again.
+> - A finding is stored with the place it was found in - the query, the body, a cookie or a header - and is
+>   resumed only there. A parameter of the same name in another place of the same request is tested on its
+>   own and reported on its own. A finding stored by an earlier version, which does not record its place,
+>   is resumed in the place its stored request shows.
+> - A command given with `--os-cmd` or typed into the shell, the out-of-band one included, is run afresh every time: neither an answer stored
+>   for it nor the characters an interrupted earlier run had read of it are used. The enumeration options
+>   (`--hostname`, `--current-user` and the like) still resume, a partly read answer included.
+> - Quitting a time-related reading part-way (Ctrl-C, then `q`) keeps the characters read so far, with or without
+>   threads; the next run of the same enumeration option goes on from them.
+> - The operating system a run worked out is stored with the session and picked up by the next run against the target
+>   (`Previous session identified the target operating system as ...`). A server banner's suggestion is not stored, and
+>   the stored value is not used with `--os`, `--skip-heuristics`, `--ignore-session` or `--flush-session`.
+> - A stored cookie or `POST` body put back because the run was given none is said once, as
+>   `Resuming cookie '...' from stored session.`; a long value in it is shortened to its first and last characters,
+>   since a session can hold a login.
+> - What a resumed finding puts in place for its target - the cookie, body, level, tamper scripts, operating
+>   system or web root it was stored with - is given back before the next target of a list (`-m`, a crawl,
+>   a sitemap) is tested.
 > - A run that reports findings it replayed rather than found says how old the file they came out of
 >   is, once that is a week or more. Nothing in such a run was sent to the target, so a finding
 >   stored before the application was patched still reads as one; `--flush-session` tests it again
@@ -643,6 +662,12 @@ This option allows you to load a previously saved session from a `.sqlite` file.
 > - A resumed finding is also replayed with the tamper scripts, the whitespace and the command
 >   substitution it was confirmed with, rather than ones worked out again from the stored payload. A
 >   session written by an earlier version, which does not record them, is replayed as before.
+> - A code injection finding is stored with the language it was found in. A later run without `--eval`
+>   resumes it in that language, as if `--eval` had named it, for that parameter only. An `--eval` naming
+>   another language than the stored one is asked about (`Do you really want to force the evaluated language? [y/N]`):
+>   `n`, which `--batch` answers too, resumes the stored language; `y` tests the given one from the start and
+>   resumes nothing stored for the parameter. `--eval` on its own, or naming the stored language, asks nothing.
+>   A finding stored by an earlier version, which does not record the language, is tested again.
 > - A command's output is kept for later runs only when every character of it was read. An answer
 >   retrieved one character at a time that came back with characters left unread - an enumeration,
 >   `--file-read`, or a command in the boolean or out-of-band shell - is asked for again by the next
@@ -735,6 +760,11 @@ It can be useful for:
 > [!NOTE]
 > - Log files may include sensitive data such as cookies or credentials - store them securely.
 > - Combine with `-v` to enhance live debugging while capturing permanent records.
+> - Every request the run sends is recorded and numbered as it is counted, the timing samples of the time-related techniques and the `--auth-url` login included.
+> - The document `--openapi` reads is written first, as request `#0`: it is not one of the requests sent to the target, so it is not counted.
+> - Through an HTTPS tunnel only the request itself is written; the proxy's `CONNECT` is not (with `-v 2` likewise).
+> - A redirect the run follows is written as the answer it is, `HTTP redirect [#N] (302):` with its headers and body, under the number of the request it answers; the request it leads to follows under the next number. `--har` holds an entry for it too, and `-v 3` shows it.
+> - A request is written as it was sent: its headers, a blank line, then its body line for line - the repeated and blank lines of a multipart body included. `-v 2` shows it the same way.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" -t traffic_log.txt
@@ -781,6 +811,7 @@ the HAR file itself holds each one as a structured entry:
 > - The file is written when the run ends, and it holds the payloads that were sent - store it as securely as the textual log.
 > - A response body that is not text (an image, or a page in another encoding) is stored base64-encoded, so that what the target returned can still be reproduced from the file.
 > - The two headers the HTTP client fills in for itself, `Host` and `Content-Length`, are recorded with the request even though commix does not set them, because a replay needs them.
+> - It holds the same requests as `-t`: every one the target received, the timing samples and the `--auth-url` login included.
 
 ### Display the estimated time of arrival
 Switch: `--eta`
@@ -981,14 +1012,21 @@ This option disables heuristic detection during the scan, which can speed up the
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" --skip-heuristics
 ```
 
+> [!NOTE]
+> - Skipping the heuristic does not settle the operating system. Where nothing else has (`--os`), the
+>   question "Do you recognize the target's operating system?" is asked in its place; answering "no"
+>   (the `--batch` default) tests both shells.
+
 **PoC:** the "Performing heuristic (basic) test" step
-that a plain run always shows first is simply absent - detection goes straight to the technique
-itself:
+that a plain run always shows first is absent, and the operating system question takes its place
+before detection goes to the technique itself:
 
 ```text
-[07:58:42] [info] Setting GET parameter 'addr' for tests.
-[07:58:52] [info] Testing the results-based classic command injection technique, please wait... (done)
-[07:58:52] [info] GET parameter 'addr' appears to be injectable via results-based classic command injection technique.
+[19:16:52] [info] Setting GET parameter 'addr' for tests.
+[19:16:52] [warning] Unable to fingerprint the target operating system. The server banner suggests 'Unix-like', which says what answers HTTP and not which shell the command runs in.
+Do you recognize the target's operating system? [(N)o/(u)nix-like/(w)indows/(q)uit] N
+[19:16:52] [info] Testing the results-based classic command injection technique, please wait... (done)
+[19:17:02] [info] GET parameter 'addr' appears to be injectable via results-based classic command injection technique.
 ```
 
 ### Force specific codec on each request
@@ -1198,6 +1236,7 @@ This option is the main entry point for commix to begin injection testing. You m
 > - A fragment (e.g. `#section`) is ignored, with a warning, since it never leaves the browser and a payload placed after it would not reach the target.
 > - A URL given without a scheme is read as an HTTP one (i.e. `commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1` is read as `http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1`), unless it names port 443, which is read as HTTPS.
 > - Where the address carries its values in the path rather than in a query (REST-style, e.g. `/api/ping/127.0.0.1`), placing the `*` injection marker in the path tests that spot: after a value (`/api/ping/127.0.0.1*`, the value kept in front of the payload) or as a whole segment (`/do/cmd/*`). Each marker in the path is a place of its own, reported as `#1`, `#2` in the order they appear; a query beside it is tested as usual (with its own markers, if it carries any). Every place marked with `*` is tested, as any marked value is; with `INJECT_HERE` written in its place, `-p` picks among them (e.g. `-p '#2'`).
+> - The path is sent as it was typed (e.g. `/api;v=1/ping/127.0.0.1*` keeps its `;` and `=`): only a space, a control character or a non-ASCII one is percent-encoded. The payload placed in it is encoded on its own, as in a query, and sent unencoded with `--skip-urlencode`.
 > - A slash (`/`) does not reach a path segment as one: written as it is it ends the segment, and written as `%2F` it is refused by a default Apache (`404`). A command that contains one (e.g. `cat /etc/passwd`) therefore needs `--tamper=slash2env` at a path injection point.
 
 ```bash
@@ -1229,6 +1268,7 @@ Parameter: addr (GET)
 
 > [!NOTE]
 > - A value that carries more than one `*` marker (e.g. `?a=*x*`) is tested once per marker, each place named after its parameter and position (`a#1`, `a#2`), the way markers in the path are named `#1`, `#2`.
+> - When the request also carries values that are not marked, commix asks, once the marked places are done, whether to test those too. Answering `Y` (the `--batch` default) tests them as it would without a marker - all of them, or those `-p` names.
 
 ### Reload target URL (on each request)
 Switch: `--url-reload`
@@ -1319,6 +1359,8 @@ A file holding more than one request is also accepted, in which case every reque
 
 > [!NOTE]
 > A `multipart/form-data` body in a file holding a single request is sent with the line endings the file is written with, so a body captured with `CRLF` keeps them in every part. Other bodies are read as before.
+>
+> A request line naming a path (`GET /page?back=http://host/home`) is sent to the host its `Host` line names, also where that address appears in the query; a line naming a full URL is sent to that URL as written. A HAR entry is read the same way.
 
 ```bash
 python commix.py -r request.txt
@@ -1346,6 +1388,7 @@ This option automatically crawls the target website starting from the specified 
 > - Use option `--crawl-exclude` to optimize crawling and avoid irrelevant pages.
 > - Each depth follows the links found at the one before: `--crawl=2` reaches the pages linked from the pages the target URL links to.
 > - Only links and form actions on the target's own host are followed; a link's escapes (`%26`, `%2F`) are kept as written.
+> - The target URL is requested once; its links are read from that answer.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" --crawl=2
@@ -1461,6 +1504,7 @@ python commix.py -x http://www.target.com/sitemap.xml
 > [!NOTE]
 > - Only the addresses on the sitemap's own host are kept, and `--scope` applies to them as it does to crawled links; a nested sitemap on another host is not followed. An address is read with its XML escapes decoded (`&amp;` as `&`), and the sitemap is requested once.
 > - With `--crawl`, `sitemap.xml` is looked for at the site's root, and what it lists is tested along with what the crawl finds.
+> - The address given to `-x` is read as given, whatever it ends in; an entry the sitemap comments out is not tested.
 
 ### Derive targets from an OpenAPI (Swagger) description
 Option: `--openapi=OPENAPIFILE`
@@ -1479,7 +1523,7 @@ python commix.py --openapi="http://commix-testbed/scenarios/discovery/openapi.js
 > - An operation that cannot be built into a request is skipped with a word about why, so a partial or loose description still yields what it can.
 > - Operations answering to a method that changes state (`POST`, `PUT`, `PATCH`, `DELETE`) are counted and reported before the scan starts, because testing them may create, alter or remove data on the target.
 > - A description that declares authentication is pointed out when nothing was given to authenticate with, since every request would otherwise be refused.
-> - The description is fetched the way the run sends its requests: through `--proxy` (or Tor), with its TLS handling, `--cookie`, `-H` headers and credentials, and with the `User-Agent` `--random-agent` or `--mobile` settles (kept for the first target). Through an HTTP proxy, an HTTPS description is asked for under its own host name. The request is recorded in the `--har` file; it is not counted among the scan's requests.
+> - The description is fetched the way the run sends its requests: through `--proxy` (or Tor), with its TLS handling, `--cookie`, `-H` headers and credentials, and with the `User-Agent` `--random-agent` or `--mobile` settles (kept for the first target). Through an HTTP proxy, an HTTPS description is asked for under its own host name. A redirect is followed the same way, through the proxy again; one leading to another host is sent there without the cookie, the credentials and any token-like header. The request is recorded in the `--har` file; it is not counted among the scan's requests.
 > - A Swagger 2 description without `schemes` is targeted over the scheme it was fetched with (`https` where that is not known, as for a local file). `--scope` selects among the operations.
 
 ### Set the base URL of a host-less description
@@ -1544,9 +1588,11 @@ It can be useful for:
 > - Every value of a `JSON` body is tested on its own - each member of an object and each element of an array, at any depth - and is reported under its path: `user.host`, `hosts[1]`, or `[1].addr` for an element of a body that is itself an array. An empty value is tested as well, unless `--skip-empty` is given, and so is an empty `XML` element.
 > - An asterisk (`*`) inside a `JSON` value, a nested one or an array element included, marks that field alone for testing, and the requests sent carry the payload without the asterisk.
 > - Any other body - form data, a raw body or a `GraphQL` document - is sent as written as well, every space in its names and values kept.
+> - A single form field left out of testing - an anti-CSRF token, an empty value under `--skip-empty`, or a field unmarked while a `*` marks another place - is sent as given and is not itself tested as a parameter.
 > - A `GraphQL` document is recognized as well, whether it arrives on its own or inside the `JSON` envelope a client sends. What is tested is the argument inside the document rather than the document around it: a payload appended to the whole query lands past its last brace and only makes it invalid. The argument's own value is what goes in front of the payload. A document whose arguments carry no string (e.g. `ping(count: 4)`) has no such place, and the payload follows the document. A document sent on its own is given the `application/graphql` content type.
 > - Where a client passes its argument in `variables` instead of writing it into the query, that value is an ordinary `JSON` member and is tested as one - reported under the path it sits at, such as `variables.host`.
-> - A `multipart/form-data` body is recognized by its parts, and its text fields are tested one by one, each reported under its own name; a part carrying a file (`filename=`) or a nested multipart body is sent as it is and never tested. Where no `Content-Type` is given, the body is sent as `multipart/form-data` with the boundary it is written with. An asterisk (`*`) inside a field's value marks that field alone for testing.
+> - A `multipart/form-data` body is recognized by its parts, and its text fields are tested one by one, each reported under its own name; a part carrying a file (`filename=`) or a nested multipart body is sent as it is and never tested. Where no `Content-Type` is given, the body is sent as `multipart/form-data` with the boundary it is written with, from the first request on - a target that refuses any other type is reached by the connection checks too. An asterisk (`*`) inside a field's value marks that field alone for testing.
+> - A `JSON`, `XML`, `GraphQL` or `multipart/form-data` body that commix is told not to process (answering `n` when asked) is read as plain data, the way a form is: it is sent as written, cut only at `&` (or at the `--param-del` character), and a piece holding `=` is tested under the name in front of its first `=`, with everything after it, line breaks included, as its value. The question is asked once per target. The run goes on with the URL's parameters as well; it stops with "No parameter(s) found" only when there is nothing else to test.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/POST/classic.php" --data="addr=127.0.0.1&name=test"
@@ -1565,7 +1611,7 @@ python commix.py --url="http://commix-testbed/scenarios/regular/POST/classic_gra
 ```
 
 > [!NOTE]
-> - XML attribute values are tested as parameters of their own, named `element@attribute` (namespace declarations are not); `-p` and `--skip` name one either way (`-p addr@id` or `-p id`). In JSON, GraphQL, XML and multipart values, the text around a `*` marker reaches the target once, on its own side of the payload.
+> - XML attribute values are tested as parameters of their own, named `element@attribute` (namespace declarations are not); `-p` and `--skip` name one either way (`-p addr@id` or `-p id`). While one element or attribute is tested, every other element keeps its attributes as given. In JSON, GraphQL, XML and multipart values, the text around a `*` marker reaches the target once, on its own side of the payload.
 
 ### `Host` HTTP header
 Option: `--host=HOST`
@@ -1573,7 +1619,9 @@ Option: `--host=HOST`
 This option is useful when testing virtual hosts or servers that rely on the `Host` header for routing requests. Setting a custom `Host` header helps target specific sites hosted on the same IP address or server.
 
 > [!NOTE]
-> - By default `Host` HTTP header is parsed from a provided target URL.
+> - By default `Host` HTTP header is parsed from a provided target URL. With several targets (`-m`, a crawl, a sitemap)
+>   it is taken from each target's own address rather than carried over from the first; a value given with `--host`
+>   is used for all of them.
 > - The `Host` HTTP header is tested if the `--level` is set to `3`.
 > - Placing the `*` injection marker in the value tests this header on its own, whatever the
 >   `--level` is, and leaves the other headers alone.
@@ -1598,6 +1646,7 @@ This option sets a custom `Referer` HTTP header to simulate requests originating
 
 > [!NOTE]
 > - The `Referer` HTTP header is tested if the `--level` is set to `3`.
+> - Where it is set from the target's address (at `--level=3`), a list of targets takes it from each target's own address; a value given with `--referer` is used for all of them.
 > - Placing the `*` injection marker in the value tests this header on its own, whatever the
 >   `--level` is, and leaves the other headers alone.
 
@@ -1852,12 +1901,12 @@ Parameter: addr (Cookie)
 ### Load cookies from a file
 Option: `--load-cookies=LOAD_COOKIES`
 
-This option reads the cookies of a file written in the Netscape/wget format, the one browsers and tools such as `wget` or `curl` export, and sends them with every request. It saves copying an authenticated session into `--cookie` by hand, which is error prone for a session made of several cookies.
+This option reads the cookies of a file written in the Netscape/wget format, the one browsers and tools such as `wget` or `curl` export, and sends the ones meant for the target: a cookie is sent only where its domain and path match the target's address, it has not expired, and, if marked secure, the target is reached over HTTPS. A file holding none for the target ends the run with "No valid cookies found". It saves copying an authenticated session into `--cookie` by hand, which is error prone for a session made of several cookies.
 
 Lines beginning with `#` are treated as comments, apart from the `#HttpOnly_` prefix, which marks a cookie the browser keeps from scripts and says nothing about whether it should be sent.
 
 > [!NOTE]
-> - The cookies are read once, when the scan starts. Use `--live-cookies` for a session that is refreshed while the scan runs.
+> - The file is read when the scan starts, and again for each target where there are several (`-m`, a crawl, `-r`, `-l`). Use `--live-cookies` for a session that is refreshed while the scan runs.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" --load-cookies="cookies.txt"
@@ -2172,7 +2221,9 @@ testing a page that was never there:
 ```
 
 > [!NOTE]
-> - The code is also matched against a redirect the answer was reached through (e.g. `--abort-code=302` stops a run whose session expired and is sent to a login page).
+> - The code is also matched against a redirect the answer was reached through (e.g. `--abort-code=302` stops a run whose session expired and is sent to a login page). The redirect is followed first, so the run stops on the answer it leads to; both are recorded.
+> - The answer the run stops on is recorded in `-t` and `--har` like every other one, so a run that stops at its first answer still leaves a HAR file.
+> - The requests sent apart from the rest - the timing samples of the time-related techniques and the `--auth-url` login - are checked against it as well.
 
 ### Set HTTP status code(s) to ignore
 Option: `--ignore-code=IGNORE_CODES`
@@ -2192,6 +2243,9 @@ python commix.py --url="http://commix-testbed/scenarios/stateful/error_codes.php
 
 > [!NOTE]
 > - Given more than once, every code is kept (`--ignore-code=401 --ignore-code=500`).
+> - A `401` that is not ignored, and not a `Basic` or `Digest` challenge met on the first connection with no credentials given
+>   (which goes on to the credentials step and its dictionary attack), is reported once and ends the run (a crawl goes on to its next target), whatever
+>   scheme the target asks for; `--ignore-code=401` carries on without credentials.
 
 ### Force HTTPS usage
 Switch: `--force-ssl`
@@ -2248,6 +2302,10 @@ Option: `--proxy-cred=NAME:PASSWORD`
 
 This option gives the credentials a proxy asks for, for a proxy named with `--proxy` that carries none of its own.
 
+> [!NOTE]
+> - The credentials go with every request the proxy carries, including those time-based detection sends without a
+>   payload to measure how fast the target answers.
+
 ```bash
 python commix.py \
   --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" \
@@ -2282,6 +2340,9 @@ python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?
 
 > [!NOTE]
 > - A redirect that is not followed - this switch, or the question answered `N` - is read as the answer, its body included.
+> - A redirect that ends on a page answering with an error status moves the run there only when that page is on the
+>   target's own host, is not reached over plain HTTP from an HTTPS target, and is within `--scope`. Anywhere else, the
+>   run stays on the address it was given, and the cookie, credentials and headers given for it are not sent on.
 
 ### Ignore connection timeouts
 Switch: `--ignore-timeouts`
@@ -2291,6 +2352,7 @@ During the tests, a request the target does not answer in time is sent again as 
 > [!NOTE]
 > - How many requests were dropped this way is said once, at the end of the run.
 > - A timeout on the first connection to the target still ends the run, with or without this switch.
+> - A request skipped this way is not read as a delay by a time-based technique: the time it took is the timeout's own length, not the target's, and no result is taken from it.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" --ignore-timeouts
@@ -2654,6 +2716,8 @@ A delay set here is the pace the scan starts at, not the only one it keeps to. W
 > - Increasing delay improves stealth but prolongs scan duration.
 > - Use a delay suitable to the target’s security posture and response times.
 > - The added wait stops changing once a time-related technique needs it, since those techniques measure the very delay it would alter.
+> - The wait, `--jitter` included, is spent before a request is timed and is not counted in the time a time-based
+>   technique reads, so a paced run is not read as one where every command slept.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" --delay=2 
@@ -2934,6 +2998,7 @@ This option allows you to retrieve and read files from the target system, which 
 > [!NOTE]
 > - Ensure you have explicit permission and legal authorization before accessing or reading any files on a target system.
 > - Unauthorized file access is illegal and may lead to severe legal consequences.
+> - On a Unix-like target the path is one literal argument: a `$`, a backtick, a quote or a backslash in it is part of the name.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" --file-read="/etc/passwd" 
@@ -2977,6 +3042,7 @@ python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?
 
 > [!NOTE]
 > - The written file is checked by its size on the target against the local one, and a difference is reported. Line endings are kept as the local file has them.
+> - The file is written at the path given in every place the value travels in - the query, a form, a header or a `JSON` body; with a time-related technique only its size is read back, not its content.
 
 ### Set absolute target path for file write or upload 
 Option: `--file-dest=FILE`
@@ -3117,6 +3183,8 @@ This option enables Shellshock ([`CVE-2014-6271`](https://nvd.nist.gov/vuln/deta
   discarded or never rendered.
 - Once an injection point is confirmed, the enumeration options, the file access options and
   `--os-shell` all work against it exactly as they do for the standard techniques.
+- Says so, once, where the server banner names Windows (and `--os` is not given): `The server banner names Windows,
+  for which the 'shellshock' module is not available.` The module is still run.
 - Confirmed injection points are stored in the session, so a resumed run reports them immediately
   instead of retesting every header and CVE combination.
 
@@ -3243,6 +3311,8 @@ This option allows you to exclude specific parameters from the scanning and test
 > [!NOTE]
 > - A standard HTTP header can be skipped by name here too, under any of the spellings listed for
 >   `-p` above.
+> - A parameter named by both `-p` and `--skip` ends the run, a header named under two spellings
+>   (e.g. `-p ua --skip=user-agent`) included.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1"  \
@@ -3795,11 +3865,11 @@ python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?
 
 **PoC:** the time-based technique is confirmed with a pipe-boundary payload only, since the filter left it as the sole option:
 ```text
-Identified the following injection point(s) with a total of 44 HTTP(S) requests:
+Identified the following injection point(s) with a total of 49 HTTP(S) requests:
 Parameter: addr (GET)
  * Technique: Time-based
  * Type: Blind command injection
- * Payload: 127.0.0.1|[ 6 -ne $(printf '%s' "EZXFUZ" | wc -c) ]||sleep 5|:
+ * Payload: 127.0.0.1|[ 6 -ne $(printf %s "LNUWZK" | wc -c) ]||sleep 5|cat>/dev/null||:
 ```
 
 **When this is worth reaching for.** Where the shape of a request is constrained by something other than the target: a proxy in front of the application that rejects a newline, a value that ends up somewhere a semicolon cannot travel, or a boundary already known to work that is worth going straight back to. It also cuts the number of requests a run spends, which matters against a target being tested gently.
@@ -3957,7 +4027,7 @@ Do you want to use a random file 'ZBBMWM.txt' to receive the execution output? [
 Where no `--web-root` is named and the recognised web server's own default does not hold up, commix no longer asks for a single directory outright - it works through a short sequence first, each step cheaper than the next:
 
 1. **Checked against the target**, if the document root was already guessed from the server's banner - the guess is tried as is before anything is asked.
-2. **Asked of the target**, where a technique whose output comes back - results-based, or code injection through [`--eval`](https://github.com/commixproject/commix/wiki/Usage#test-for-code-injection) - is already confirmed on the parameter. The directory the script runs in is one command away, and the URL says how far under the document root that script sits, so the root is what is left of the one with the other taken off its end. An answer the target gives about itself beats any candidate, and it costs a single request - asked only where the document root is actually needed, so a run that never reaches the file-based technique never pays for it. Where the two do not line up - an alias, a rewrite, a script reached by a path it is not stored under - nothing is taken from it and the steps below run as they would have.
+2. **Asked of the target**, where a technique whose output comes back - results-based, or code injection through [`--eval`](https://github.com/commixproject/commix/wiki/Usage#test-for-code-injection) - is already confirmed on the parameter. On a Windows target, time-based and boolean-based injection also ask, once confirmed, since a run that stops at one of them would otherwise still be asked for a directory. The directory the script runs in is one command away, and the URL says how far under the document root that script sits, so the root is what is left of the one with the other taken off its end. An answer the target gives about itself beats any candidate. Over the results-based technique it costs a single request; over the time-based or boolean-based technique the answer is read by timing or yes/no, which takes minutes on a long path (about 9 minutes for `C:\AppServ\www\` on the test target) - asked only where the document root is actually needed, so a run that never reaches the file-based technique never pays for it. On a Unix target the time-based and boolean-based techniques do not ask, and the menu in step 4 is shown as before. Where the two do not line up - an alias, a rewrite, a script reached by a path it is not stored under - nothing is taken from it and the steps below run as they would have.
 3. **Derived from a leaked path**, if the target's own front page has already printed an absolute file path of its own (a PHP warning, a stack trace). The path is cut at a generic document-root directory name such as `public_html`, `htdocs`, `www` or `wwwroot`, or at the target's own hostname where the root is named after it; failing both, the URL's own path is taken off the end of it, which leaves the root the same way the script's directory does above. A Windows path is read with its drive letter and handed back written the way the target writes its own.
 4. **A four-choice menu**, once none of the above holds:
    ```text
@@ -4015,31 +4085,25 @@ python commix.py --url="http://commix-testbed/scenarios/stateful/interpreter.php
 exactly the notation commix's own arithmetic proof otherwise relies on - and lets everything else
 through unchanged. `--interpreter=python` routes the proof through `python3 -c` instead, and all
 four techniques confirm (the time-based and file-based payloads join `import time` and
-`time.sleep(...)` with a real carriage return, which is why they visually overlap on a real
-terminal):
+`time.sleep(...)` with a carriage return, shown as `\r`):
 ```text
-Identified the following injection point(s) with a total of 64 HTTP(S) requests:
+Identified the following injection point(s) with a total of 72 HTTP(S) requests:
 Parameter: addr (GET)
  * Technique: Results-based
  * Type: Classic command injection
- * Payload: 127.0.0.1;python3 -c "print('BYHVRN'+str(int(24+86))+'BYHVRN'+'BYHVRN')";
+ * Payload: 127.0.0.1;python3 -c "print('NMRYFM'+str(int(22+78))+'NMRYFM'+'NMRYFM')";
 
  * Technique: Boolean-based
  * Type: Blind command injection
- * Payload: 127.0.0.1;UPOG=$(echo MHTPIH);if [ ${#UPOG} -eq 6 ];then echo UIFBMX;fi;
+ * Payload: 127.0.0.1;YUSF=$(printf OWNJLY);if [ ${#YUSF} -eq 6 ];then printf KEKMJO;fi;
 
  * Technique: Time-based
  * Type: Blind command injection
- * Payload: 127.0.0.1|[ 6 -ne $(python3 -c "print(len('SWRDZG'))") ] ||$(python3 -c "import time
-time.sleep(0)") |$(python3 -c "import time
-time.sleep(5)")|:
+ * Payload: 127.0.0.1|[ 6 -ne $(python3 -c "print(len('APDWNY'))") ] ||$(python3 -c "import time\rtime.sleep(0)") |$(python3 -c "import time\rtime.sleep(5)")|cat>/dev/null||:
 
  * Technique: File-based
  * Type: Blind command injection
- * Payload: 127.0.0.1|$(python3 -c "f=open('/var/www/html/FXNAQR.txt','w')
-f.write('FXNAQR')
-f.close()
-")|:
+ * Payload: 127.0.0.1|$(python3 -c "f=open('/var/www/commix-testbed.com/public_html/JCBUXH.txt','w')\rf.write('JCBUXH')\rf.close()\r")|cat>/dev/null||:
 ```
 
 ### Execute a single OS command on the target and show output
@@ -4145,13 +4209,15 @@ It can be useful when:
 - You want to bypass detection entirely for faster or stealthier testing.
 
 > [!NOTE]
-> - Left unset, commix works the operating system out in order: what the target's own banner and
->   headers name it as, then - where they name nothing - what its answer to a probe of each shell
->   says, `POSIX` and `cmd.exe` both being tried rather than one being assumed. Only where neither
->   answers is the question put to you, and answering "no" there is a fair answer: both shells are
->   then carried through the run instead of one being guessed at.
+> - Left unset, commix works the operating system out from a probe of each shell, `POSIX` and
+>   `cmd.exe` both being tried. A server banner or `X-Powered-By` header that names one only decides
+>   which is tried first, since it describes what answers HTTP rather than the shell the command runs
+>   in, and it is not stored for the next run. A banner names Windows where it contains `Microsoft`, `Windows`
+>   or `Win32`/`Win64` as a whole word; a word that only contains `win` (`Darwin`, for example) does not. Where no probe answers, the question is put to you,
+>   naming what the banner suggested; answering "no" carries both shells through the run, and naming
+>   one tests that shell alone.
 > - When unsure, run commix without this option first and review the detected OS - if misidentified, re-run with `--os` manually set to ensure correct payload behavior.
-> - Nothing overrules this value silently. Where a server banner or a heuristic points at the other operating system, commix says so and asks whether to carry on with the one you named or with the one it found; under `--batch` the one it found is kept.
+> - Nothing overrules this value silently. Where a payload that executed points at the other operating system, commix says so and asks whether to carry on with the one you named or with the one it found; under `--batch` the one it found is kept. A server banner never overrules it.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" --os="Unix"
@@ -4467,6 +4533,9 @@ Option: `--oob-timeout=OOB_TIMEOUT`
 
 This option sets how many seconds commix waits for an interaction to arrive before giving up on it (default is `15`). Raise it for targets whose outbound traffic is slow or heavily filtered.
 
+> [!NOTE]
+> - The server is polled every two seconds while commix waits, and what the last poll before the timeout brings in is still read, so a timeout no longer than the polling interval still gets one look at the server after the payloads have gone out.
+
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" --oob --oob-timeout=30
 ```
@@ -4563,6 +4632,7 @@ What is found is added to the target and tested like any parameter the URL carri
 
 > [!NOTE]
 > - The candidate list is `data/txt/common-parameters.txt`, ordered by how often the value behind a name is handed to a shell rather than by how common the name is.
+> - Candidates are added to the query with the run's own `--param-del`, so a target that splits on `;` reads them.
 > - Nothing is said where nothing is found.
 > - With `--data`, every probe carries the body as given. Where the body is a form (`name=value` pairs), the names are tried in it first and those the target answers to are added to it; the query is tried after, for the rest. Other body formats (JSON, XML, multipart, GraphQL) are mined in the query only.
 
@@ -4584,7 +4654,7 @@ Used with `--crawl`, so that what is found is tested the way any other crawled t
 
 > [!NOTE]
 > - Bounded at 20 scripts per page and 1 MB of each.
-> - Only endpoints on the target's own host are kept.
+> - Only endpoints on the target's own host are kept, and only scripts served from it are read, so this run's cookie and credentials are not sent to another one.
 
 ```bash
 python commix.py --url="http://commix-testbed/scenarios/discovery/spa.php" --crawl=1 --mine-endpoints
@@ -4679,6 +4749,7 @@ It applies to the heuristic test, the results-based payloads, the code evaluatio
 > - This is a payload-shape option, not a speed one. The number of requests is unchanged.
 > - It cannot help where arithmetic is the technique itself rather than the proof: the time-based and tempfile-based payloads gate their delay on `sleep $((...))`, so a target that rejects arithmetic expansion outright is beyond the reach of those techniques whatever this switch is set to. [`--skip-subst`](#confirm-the-time-based-technique-with-a-plain-uncomputed-delay) is the switch for that case.
 > - `--tamper=backticks` is worth trying alongside it, since it moves command substitution from `$(...)` to backticks.
+> - On a Windows target the marker is echoed through `cmd /c`, as the heuristic's own proof is, so a Unix shell cannot answer the Windows check and have the target named Windows.
 
 ```bash 
 python commix.py --url="http://commix-testbed/scenarios/regular/GET/classic.php?addr=127.0.0.1" --skip-calc 
@@ -4728,9 +4799,10 @@ followed by reading `$?` would need a `]` and a `$` that the same filter is just
 >   under this switch fires the command for real - a `sleep` confirms the shell reached it - but
 >   cannot retrieve what it printed, since that still needs `$(...)` for the character-by-character
 >   comparison the retrieval is built on.
-> - Only the separators that run what follows them unconditionally (`;`, a newline, `&`) get the
->   plain delay; `&&`, `||` and `|` still use the computed check, since a plain `sleep` after them is
->   not guaranteed to run at all.
+> - Only the separators that run what follows them whatever came before (`;`, a newline, `&`, and `|`,
+>   a pipe running both of its sides) get the plain delay; `&&` and `||` still use the computed check,
+>   since a plain `sleep` after them is not guaranteed to run at all. The false-positive check's `if test`
+>   block is built for `;`, a newline and `&`; after `|` it still uses the computed check.
 > - Combine with `--technique=t`, since results-based, boolean-based, file-based and out-of-band all
 >   still depend on a working command substitution and fail cleanly under this kind of filter.
 
