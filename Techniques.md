@@ -159,7 +159,11 @@ the filter refuses the request outright, since both names travel in the one requ
 
 That is the whole payload by default. The shell's own word splitting hands the output back with every
 run of whitespace a single space and its line breaks gone, which is the one thing the plain form
-gives up. Reading it exactly as printed takes a more complex payload, so it is the user's choice,
+gives up. Pathname expansion is turned off first (`set -f`, in the shell that prints), so a `*`, `?` or `[..]`
+of the output comes back as itself rather than as the target's files that match it; where a target
+does not answer the payload carrying it, commix says so and reads the rest of the target without it.
+With no separator at all there is nothing to join `set -f` on without bringing a separator in, so
+there the plain reading still matches the output against files; the exact reading does not. Reading it exactly as printed takes a more complex payload, so it is the user's choice,
 made once per target before the first command they asked for runs - never over an output already
 read, since the only way to read that again is to run the command again, and a command with an
 effect of its own would have it twice. commix first asks the target whether it has `awk`, by name and
@@ -330,7 +334,7 @@ In **blind command injection** scenarios, the target server executes the injecte
 
 A results-based or dynamic-code finding is confirmed by an echoed value - the target's own response carries back exactly what was asked for, and nothing further is needed. Neither does a file-based or an out-of-band one: a six-character tag this run invented, written to a file and then fetched out of the web root, or a hostname only this run knows being resolved, is not something a target produces without having run the command. What is left rests on inference alone - boolean-based, time-based, and the tempfile-based fallback, whose file is read back by a command of its own and weighed as a page because there is no URL to fetch it through - and any of those can occasionally answer yes to a question that was never really being asked: a slow backend read as a deliberate delay, or a page that happens to vary with what was sent rather than with whether it ran.
 
-Once detection has gone through every applicable technique for a parameter, and every technique that came back positive for it is boolean-based or time-based, commix asks the injection point as a whole the same kind of question its own detection already asks of each payload - said once, as `Checking if the injection point on <parameter> is a false positive`, rather than once per technique. A boolean-based finding is asked three more true and false questions it has not been asked before, and every one has to come back the way it was asked: a page that refuses at random, taken for one of the two answers, agrees with a few of them by chance and not with all. A time-based finding is asked a short run of known true and false relationships that a real delay answers consistently and a slow backend does not. One technique that passes is enough for the parameter; failing drops it back to *not injectable*, even where an earlier technique appeared to confirm it; passing it is what the `[y/N]` prompt to keep testing other parameters is answering for. A finding taken back this way is also removed from the session file, so a later run does not resume it. A boolean-based finding read through an answer named with `--string`, `--not-string`, `--regexp` or `--code` is not asked again. A tempfile-based finding whose created file was read back through the page, rather than timed, is asked again the same way a boolean-based one is.
+Once detection has gone through every applicable technique for a parameter, and every technique that came back positive for it is boolean-based or time-based, commix asks the injection point as a whole the same kind of question its own detection already asks of each payload - said once, as `Checking if the injection point on <parameter> is a false positive`, rather than once per technique. A boolean-based finding is asked three more true and false questions it has not been asked before, and every one has to come back the way it was asked: a page that refuses at random, taken for one of the two answers, agrees with a few of them by chance and not with all. A time-based finding is asked a short run of known true and false relationships that a real delay answers consistently and a slow backend does not. One technique that passes is enough for the parameter; failing drops it back to *not injectable*, even where an earlier technique appeared to confirm it; passing it is what the `[y/N]` prompt to keep testing other parameters is answering for. A finding taken back this way is also removed from the session file, so a later run does not resume it. So is one whose pass is left before this question has been answered - moved on to the next parameter, quit at a prompt, or cut short by a lost connection - so an unasked finding is not resumed later as a confirmed one; a finding an earlier run had already confirmed is kept. A boolean-based finding read through an answer named with `--string`, `--not-string`, `--regexp` or `--code` is not asked again. A tempfile-based finding whose created file was read back through the page, rather than timed, is asked again the same way a boolean-based one is.
 
 Before any of that, each answer a boolean-based test reads is asked once more with the question written differently, and only the parts of the page that come back the same way are read as the answer from then on. A page that prints something derived from what it was sent - a digest or an avatar link built from the value - changes there with every wording, so that part is never taken for a command's answer. Where the answer sits on a line of its own beside such a part, that line alone is read, by whether it is there. Where the two share one line, the answer changes with the wording too and is turned down with it.
 
@@ -572,12 +576,17 @@ The technique is useful when:
 - Static file retrieval is possible
 
 The file is what the command output is read from, so it stays on the target while the run needs it.
-At the end commix offers to delete it, whatever the run was asked to do with it - and its full path
-is named either way, so nothing is left where you did not see it:
+At the end commix deletes it automatically, without asking, whatever the run was asked to do with
+it - and a file it could not remove is named with its full path, so nothing is left where you did
+not see it:
 
 ```
 [info] Files left behind: /var/www/html/OUT.txt.
 ```
+
+A run that resumes a stored finding and runs a command through it writes the file again, so it
+deletes it again - also when an earlier run had already deleted it. A resumed run that runs no
+command does not write the file, and says instead that it was already deleted.
 
 ##### On Unix-like and on Windows targets
 
